@@ -93,7 +93,7 @@ export default function ResourcesPage() {
     <>
       <Header />
       <main className="mm-container pb-20 pt-10 text-[#193e36] md:pt-16">
-        <div className="mm-reveal grid items-center gap-8 lg:grid-cols-[1fr_0.95fr] lg:gap-14">
+        <div className="mm-reveal grid items-center gap-8 xl:grid-cols-[1fr_0.95fr] xl:gap-14">
           <div>
             <p className="mm-eyebrow">Student resources</p>
             <h1 className="mt-4 font-serif text-[clamp(44px,5.6vw,76px)] font-normal leading-[1.05] tracking-[-.045em]">
@@ -107,7 +107,7 @@ export default function ResourcesPage() {
         </div>
         <section className="mt-12 border-t border-[#cedacc] pt-8" aria-label="Resource library">
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-5">
-            <label className="relative order-first w-full lg:order-last lg:w-72">
+            <label className="relative order-first w-full xl:order-last xl:w-72">
               <MagnifyingGlassIcon
                 aria-hidden="true"
                 className="absolute left-4 top-1/2 size-5 -translate-y-1/2 text-[#53665d]"

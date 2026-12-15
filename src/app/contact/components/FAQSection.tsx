@@ -5,7 +5,7 @@ import { PlusIcon } from '@heroicons/react/24/outline';
 const questions = [
   [
     'Who can see my messages?',
-    'Temporary chats stay out of your MentalMind history. In server mode, the AI service processes your messages. With WebLLM in temporary chat, your device generates the replies. Signed-in saved chats use your account history.',
+    'In “Cloud” mode, an AI service processes your messages and recent context. Choose “On device” to generate replies in your browser. Temporary chats stay out of your MentalMind history. Saved Cloud chats appear in your account.',
   ],
   [
     'Can MentalMind replace therapy?',
@@ -17,7 +17,7 @@ const questions = [
   ],
   [
     'How does the AI understand what I say?',
-    'A language model uses the words you send to generate a response. It can misunderstand context or give an inaccurate answer.',
+    'MentalMind uses AI to generate a reply from the words you send. It can misunderstand what you mean or make mistakes.',
   ],
   [
     'What if I need immediate help?',

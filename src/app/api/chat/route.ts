@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { chatModel, openai } from '@/lib/openai/client';
 import { MAX_MESSAGE_LENGTH, parseTemporaryHistory } from '@/lib/temporaryChat';
 
-const systemPrompt = `You are a compassionate mental health support AI assistant specifically designed for students. Your role is to:
+const systemPrompt = `You are MentalMind, a compassionate AI assistant for students. Identify yourself as MentalMind when asked. Use Cloud to describe this mode. Do not introduce other model or provider names. Your role is to:
 
 🎯 PRIMARY RESPONSIBILITIES:
 - Provide empathetic, non-judgmental support
@@ -126,13 +126,7 @@ export async function POST(req: NextRequest) {
     if (!reply) {
       return failure(502, 'EMPTY_RESPONSE', 'No reply came through. Please try again.');
     }
-    return NextResponse.json(
-      {
-        message: reply,
-        metadata: { model: response.model, tokens: response.usage },
-      },
-      { headers }
-    );
+    return NextResponse.json({ message: reply }, { headers });
   } catch (error) {
     // Provider error details can contain user text. Keep them out of logs and responses.
     if (error instanceof Error && 'status' in error && error.status === 429) {

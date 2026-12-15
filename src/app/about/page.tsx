@@ -103,9 +103,10 @@ export default function AboutPage() {
                 A choice about privacy
               </h2>
               <p className="my-5 leading-relaxed text-[#50665f]">
-                On a compatible device, you can download a compact language model and use WebLLM in
-                temporary chat. WebGPU lets your browser generate replies on your device. In server
-                mode, the AI service receives your messages to generate a reply.
+                Choose “On device” in temporary chat to let MentalMind generate AI replies in your
+                browser. You’ll need a device and browser that support WebGPU, plus a download on
+                first use. In “Cloud” mode, an AI service processes your messages and recent
+                context.
               </p>
               <Link
                 href="/chat/temporary"

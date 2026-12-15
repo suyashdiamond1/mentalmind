@@ -60,7 +60,7 @@ function SavedRoom({ userId, existingId }: { userId: string; existingId: string 
     return () => controller.abort();
   }, [existingId, userId]);
 
-  // Opening WebLLM alone must never create a blank session in account history.
+  // Opening on-device chat alone must never create a blank session in account history.
   async function getSessionId(): Promise<string> {
     if (session.current) return session.current;
     const { data, error } = await supabase

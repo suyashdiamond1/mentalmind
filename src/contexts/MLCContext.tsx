@@ -3,10 +3,11 @@
 import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from 'react';
 import type { MLCEngine } from '@mlc-ai/web-llm';
 import type { ChatTurn } from '@/lib/temporaryChat';
+import { modelProgress, type ModelProgress } from '@/lib/modelProgress';
 
 type ModelState =
   | { state: 'idle' | 'ready' }
-  | { state: 'loading'; progress: number; stage: string }
+  | ({ state: 'loading' } & ModelProgress)
   | { state: 'failed'; reason: string };
 
 interface MLCContextType {
@@ -23,6 +24,7 @@ interface MLCContextType {
 const MLCContext = createContext<MLCContextType | undefined>(undefined);
 
 const systemPrompt = `You are MentalMind, an empathetic, non-judgmental mental health companion for students.
+Introduce yourself only as MentalMind, an AI companion. When relevant, call this mode “On device”. Do not name the underlying model, provider or software.
 Listen first. Keep your responses concise, supportive and conversational. Do not prescribe medication or give professional medical diagnoses.
 If someone expresses extreme distress, encourage them to reach out to a professional or a trusted person. In immediate danger, advise contacting local emergency services.`;
 
@@ -37,22 +39,37 @@ export function MLCProvider({ children }: { children: ReactNode }) {
   // clear or exit, leaving only the reusable model files in the browser cache.
   const releaseLocalAI = useCallback(() => {
     ++generation.current;
+    const wasStarting = starting.current;
     starting.current = false;
     const previous = engine.current;
     engine.current = null;
     setModel({ state: 'idle' });
     if (previous) {
-      queue.current = queue.current.then(() => previous.unload()).catch(() => {});
+      // Abort a running download promptly. Shader setup may still finish after
+      // the abort, so dispose again once reload has settled, before the next init.
+      const drained = wasStarting
+        ? Promise.allSettled([queue.current, previous.unload()])
+        : queue.current;
+      queue.current = drained.then(() => previous.unload()).catch(() => {});
     }
   }, []);
 
   async function initLocalAI() {
+    // Cloud and On device share this provider for the lifetime of the chat.
+    // Revisiting On device reuses both completed and in-flight setup.
     if (starting.current || engine.current) return;
     const id = ++generation.current;
     starting.current = true;
-    setModel({ state: 'loading', stage: 'Preparing WebLLM', progress: 0 });
+    setModel({
+      state: 'loading',
+      phase: 'checking',
+      stage: 'Preparing MentalMind',
+      progress: 0,
+      etaSeconds: null,
+    });
     try {
       await queue.current;
+      if (id !== generation.current) return;
       const gpu = (
         navigator as Navigator & {
           gpu?: { requestAdapter(): Promise<{ features: { has(name: string): boolean } } | null> };
@@ -64,33 +81,38 @@ export function MLCProvider({ children }: { children: ReactNode }) {
         setModel({
           state: 'failed',
           reason:
-            'WebGPU is unavailable. Try an updated browser with hardware acceleration on a supported device.',
+            'This browser can’t run MentalMind on this device. Try updating your browser or enabling hardware acceleration.',
         });
         return;
       }
       // Both the runtime and weights are fetched only on explicit user action.
-      const { MLCEngine } = await import('@mlc-ai/web-llm');
+      const { MLCEngine, hasModelInCache } = await import('@mlc-ai/web-llm');
       if (id !== generation.current) return;
       const precision = adapter.features.has('shader-f16') ? 'q4f16_1' : 'q4f32_1';
+      const modelId = 'Llama-3.2-1B-Instruct-' + precision + '-MLC';
+      // Cache detection is a hint. A storage error must not block model loading.
+      const cached = await hasModelInCache(modelId).catch(() => null);
+      if (id !== generation.current) return;
+      if (cached) {
+        setModel({
+          state: 'loading',
+          phase: 'cache',
+          stage: 'Opening saved files',
+          progress: 0,
+          etaSeconds: null,
+        });
+      }
       const instance = new MLCEngine({
         logLevel: 'SILENT',
-        initProgressCallback: ({ progress, text }) => {
-          if (id !== generation.current) return;
-          // The runtime starts a new percentage when it moves from weights to GPU shaders.
-          const stage = /shader/i.test(text)
-            ? 'Preparing graphics'
-            : /from cache/i.test(text)
-              ? 'Reading cached model'
-              : 'Loading model';
-          setModel({
-            state: 'loading',
-            stage,
-            progress: Math.min(99, Math.max(0, Math.floor(progress * 100))),
-          });
+        initProgressCallback: (report) => {
+          if (id !== generation.current || !starting.current) return;
+          setModel({ state: 'loading', ...modelProgress(report, cached) });
         },
       });
       engine.current = instance;
-      await instance.reload('Llama-3.2-1B-Instruct-' + precision + '-MLC');
+      const setup = instance.reload(modelId);
+      queue.current = setup.catch(() => {});
+      await setup;
       if (id !== generation.current) return;
       setModel({ state: 'ready' });
     } catch {
@@ -99,7 +121,7 @@ export function MLCProvider({ children }: { children: ReactNode }) {
       setModel({
         state: 'failed',
         reason:
-          'The model couldn’t load. Check your connection and free up some device memory, then try again.',
+          'MentalMind couldn’t start on this device. Check your connection or close other tabs and try again.',
       });
     } finally {
       if (id === generation.current) starting.current = false;
@@ -114,7 +136,7 @@ export function MLCProvider({ children }: { children: ReactNode }) {
     // Wait for any previous cancellation and KV-cache clearing before reuse.
     const job = queue.current.then(async () => {
       const current = engine.current;
-      if (!current || signal.aborted) throw new Error('Local model unavailable');
+      if (!current || signal.aborted) throw new Error('On-device chat is unavailable.');
       const interrupt = () => {
         void current.interruptGenerate().catch(() => {});
       };
@@ -127,10 +149,10 @@ export function MLCProvider({ children }: { children: ReactNode }) {
           temperature: 0.65,
           extra_body: { resumable: { enabled: false } },
         });
-        if (signal.aborted) return '';
+        if (signal.aborted || engine.current !== current) return '';
         let text = '';
         for await (const chunk of stream) {
-          if (signal.aborted) break;
+          if (signal.aborted || engine.current !== current) return '';
           const delta = chunk.choices[0]?.delta?.content;
           if (delta) {
             text += delta;
@@ -148,7 +170,7 @@ export function MLCProvider({ children }: { children: ReactNode }) {
             releaseLocalAI();
             setModel({
               state: 'failed',
-              reason: 'WebLLM disconnected. Reload the model to keep chatting on this device.',
+              reason: 'MentalMind disconnected. Try again to keep chatting on this device.',
             });
           }
         }

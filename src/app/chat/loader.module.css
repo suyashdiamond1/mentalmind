@@ -1,0 +1,134 @@
+.flight {
+  display: block;
+  width: clamp(138px, 23dvh, 204px);
+  max-width: 58%;
+  height: auto;
+  margin: 0 auto clamp(14px, 2.5dvh, 24px);
+  overflow: visible;
+}
+.plane {
+  transform-origin: 114px 36px;
+}
+.shadow {
+  transform-origin: 117px 86px;
+}
+.progress {
+  width: min(100%, 360px);
+  margin: 28px auto 0;
+  animation: appear 0.38s var(--ease);
+}
+.label {
+  display: flex;
+  justify-content: space-between;
+  text-align: left;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 15px;
+  font-weight: 590;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+.track {
+  overflow: hidden;
+  width: 100%;
+  background: #dfe7db;
+  margin: 13px 0;
+  height: 7px;
+  border-radius: 999px;
+}
+.track span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(100deg, #216852, #4c9676);
+  transition: width 0.5s var(--ease);
+}
+.track:not([aria-valuenow]) span {
+  width: 38%;
+}
+.detail {
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--soft);
+  font-variant-numeric: tabular-nums;
+}
+@keyframes appear {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes soar {
+  0%,
+  100% {
+    transform: translate(-4px, 3px) rotate(-3deg);
+  }
+  54% {
+    transform: translate(5px, -5px) rotate(4deg);
+  }
+}
+@keyframes glide {
+  to {
+    stroke-dashoffset: -28;
+  }
+}
+@keyframes pass {
+  from {
+    transform: translateX(-105%);
+  }
+  to {
+    transform: translateX(270%);
+  }
+}
+@keyframes dim {
+  0%,
+  100% {
+    opacity: 0.18;
+  }
+  54% {
+    opacity: 0.08;
+    transform: scaleX(0.72);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flight[data-flying='true'] .plane {
+    animation: soar 3.4s ease-in-out infinite;
+  }
+  .flight[data-flying='true'] .shadow {
+    animation: dim 3.4s ease-in-out infinite;
+  }
+  .flight[data-flying='true'] .trail {
+    animation: glide 1.8s linear infinite;
+  }
+  .track:not([aria-valuenow]) span {
+    animation: pass 1.5s ease-in-out infinite;
+  }
+}
+@media (max-height: 700px) {
+  .flight {
+    width: 118px;
+    margin-bottom: 10px;
+  }
+  .progress {
+    margin-top: 16px;
+  }
+}
+@media (max-height: 505px) {
+  .flight {
+    width: 92px;
+    margin-bottom: 6px;
+  }
+  .flight[data-flying='false'] {
+    display: none;
+  }
+  .track {
+    margin-block: 8px;
+  }
+  .progress {
+    margin-top: 10px;
+  }
+}
+@media (max-height: 350px) {
+  .flight {
+    display: none;
+  }
+}

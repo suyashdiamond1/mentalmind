@@ -5,7 +5,7 @@ import s from './tour.module.css';
 const questions = [
   [
     'Do I need an account?',
-    'You can start a temporary chat straight away. An account gives you saved cloud conversations, a mood journal and a personal dashboard. You can leave your name blank.',
+    'You can start a temporary chat straight away. An account lets you save Cloud chats, keep a mood journal and use your personal dashboard. You can leave your name blank.',
   ],
   [
     'What happens to a temporary chat?',
@@ -13,7 +13,7 @@ const questions = [
   ],
   [
     'Can I keep messages on my device?',
-    'Yes. Select WebLLM in chat to run the model on your device. A compatible WebGPU browser and an initial model download are required. Local chats are temporary, including when you’re signed in.',
+    'Yes. Choose “On device” in chat. You’ll need a device and browser that support WebGPU. On first use, MentalMind downloads the files it needs to generate AI replies locally. These chats are temporary even when you’re signed in.',
   ],
   [
     'Is this a counselling service?',

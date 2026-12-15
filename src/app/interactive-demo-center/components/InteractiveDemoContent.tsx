@@ -114,9 +114,9 @@ const mockDemos: Demo[] = [
     difficulty: 'Intermediate',
     duration: '25 min',
 
-    tags: ['YOLO', 'Detection', 'Real-time'],
+    tags: ['Objects', 'Detection', 'Real-time'],
     fullDescription:
-      'Experience state-of-the-art object detection powered by YOLO (You Only Look Once) architecture. This demo showcases real-time detection capabilities, allowing you to upload images or use your webcam to detect and classify multiple objects simultaneously with impressive accuracy.',
+      'This simulation explores how computer vision can identify several objects in the same image. A box marks each detected object and a score shows how confident the system is in its label.',
     features: [
       'Real-time object detection with webcam integration',
       'Support for 80+ object categories from COCO dataset',
@@ -330,7 +330,7 @@ const mockDemos: Demo[] = [
     difficulty: 'Advanced',
     duration: '25 min',
 
-    tags: ['GPT', 'Text Generation', 'Language Models'],
+    tags: ['Writing', 'Text Generation', 'Language Models'],
     fullDescription:
       'Explore the capabilities of large language models in generating coherent, contextually relevant text. This demo showcases how transformer architectures can create human-like content across various styles and topics, from creative writing to technical documentation.',
     features: [

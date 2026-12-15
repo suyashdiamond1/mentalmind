@@ -4,6 +4,7 @@ import { ArrowDownIcon, ArrowUpRightIcon } from '@heroicons/react/24/outline';
 import Footer from '@/components/common/Footer';
 import Header from '@/components/common/Header';
 import s from './funding-impact.module.css';
+import FundingChart from './FundingChart';
 
 export const metadata: Metadata = {
   title: 'Funding & Impact | MentalMind Foundation',
@@ -115,11 +116,7 @@ export default function FundingAndImpactPage() {
             <p>The grant is scheduled for release in four instalments.</p>
           </div>
           <div>
-            <div className={s.chart} aria-hidden="true">
-              {tranches.map(({ number, percent }) => (
-                <span key={number} style={{ flexGrow: percent }} />
-              ))}
-            </div>
+            <FundingChart shares={tranches.map(({ percent }) => percent)} />
             <table aria-labelledby="schedule-title">
               <thead>
                 <tr>

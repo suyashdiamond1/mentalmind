@@ -22,7 +22,7 @@ function localContext(history: ChatTurn[], message: string) {
   return context;
 }
 
-// Each channel mounts a fresh instance so neither drafts nor messages cross modes.
+// Each channel owns its messages, draft, and request for the lifetime of this chat.
 export function useConversation(channel: Channel) {
   const { replyLocally, releaseLocalAI } = useMLC();
   const [messages, setMessages] = useState<ChatTurn[]>(
@@ -34,7 +34,7 @@ export function useConversation(channel: Channel) {
   const [error, setError] = useState('');
   const request = useRef<AbortController | null>(null);
 
-  const clear = useCallback(() => {
+  const reset = useCallback(() => {
     request.current?.abort();
     request.current = null;
     setMessages([]);
@@ -42,17 +42,20 @@ export function useConversation(channel: Channel) {
     setDraft('');
     setPending('');
     setError('');
+  }, []);
+
+  function clear() {
+    reset();
     if (channel.kind === 'browser') releaseLocalAI();
-  }, [channel.kind, releaseLocalAI]);
+  }
 
   useEffect(() => {
-    if (channel.kind !== 'saved') window.addEventListener('pagehide', clear);
+    if (channel.kind !== 'saved') window.addEventListener('pagehide', reset);
     return () => {
-      window.removeEventListener('pagehide', clear);
+      window.removeEventListener('pagehide', reset);
       request.current?.abort();
-      if (channel.kind === 'browser') releaseLocalAI();
     };
-  }, [clear, channel.kind, releaseLocalAI]);
+  }, [reset, channel.kind]);
 
   function stop() {
     request.current?.abort();
@@ -129,7 +132,7 @@ export function useConversation(channel: Channel) {
       setDraft(message);
       setError(
         channel.kind === 'browser'
-          ? 'WebLLM couldn’t reply. Try a shorter message or clear this chat. Your text stayed on this device.'
+          ? 'MentalMind couldn’t reply. Try a shorter message or clear this chat. Your text stayed on this device.'
           : 'Couldn’t connect. Check your connection and try again.'
       );
     } finally {

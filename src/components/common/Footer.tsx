@@ -1,9 +1,13 @@
+'use client';
+
 import Link from 'next/link';
+import { useAuth } from '@/contexts/AuthContext';
 import Brand from './Brand';
 import { EmergencyHelp } from './SOSButton';
 import s from './navigation.module.css';
 
 export default function Footer() {
+  const { user } = useAuth();
   return (
     <footer className={s.footer}>
       <div className="mm-container">
@@ -41,11 +45,11 @@ export default function Footer() {
           </nav>
           <nav aria-label="Account">
             <h2>Account</h2>
-            <Link prefetch={false} href="/login">
-              Sign in
+            <Link prefetch={false} href={user ? '/dashboard' : '/login'}>
+              {user ? 'Dashboard' : 'Sign in'}
             </Link>
-            <Link prefetch={false} href="/signup">
-              Create account
+            <Link prefetch={false} href={user ? '/chat' : '/signup'}>
+              {user ? 'Saved chat' : 'Create account'}
             </Link>
             <EmergencyHelp inline />
           </nav>

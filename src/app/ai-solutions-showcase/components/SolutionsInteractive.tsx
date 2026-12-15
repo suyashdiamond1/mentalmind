@@ -304,11 +304,11 @@ export default function SolutionsInteractive() {
     );
   };
 
-  const integrationCode = `// Initialize AI Nexus SDK
-import { AIClient } from '@ai-nexus/sdk';
+  const integrationCode = `// Illustrative example using a fictional SDK
+import { AIClient } from '@example/sdk';
 
 const client = new AIClient({
-  apiKey: process.env.AI_NEXUS_API_KEY,
+  apiKey: process.env.EXAMPLE_API_KEY,
   region: 'us-east-1'
 });
 

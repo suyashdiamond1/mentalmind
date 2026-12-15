@@ -21,8 +21,9 @@ import Brand from '@/components/common/Brand';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMLC } from '@/contexts/MLCContext';
 import { MAX_MESSAGE_LENGTH } from '@/lib/temporaryChat';
-import { useConversation, type Channel, type SavedChat } from './temporary/useTemporaryChat';
+import { useConversation, type SavedChat } from './temporary/useTemporaryChat';
 import ReplyText from './ReplyText';
+import ModelLoader, { ModelFlight } from './ModelLoader';
 import styles from './chat.module.css';
 
 const starters = [
@@ -54,25 +55,22 @@ function ModelSetup() {
   const { model, initLocalAI } = useMLC();
   return (
     <section className={styles.setup}>
-      <ComputerDesktopIcon aria-hidden="true" className="mx-auto mb-4 size-9" />
+      <ModelFlight flying={model.state === 'loading'} />
       <h2>
-        WebLLM <em>on this device</em>
+        MentalMind <em>on this device</em>
       </h2>
-      <p>
-        Replies run in this browser. WebLLM needs WebGPU and a large initial download of Llama 3.2
-        1B. The browser can cache the model for future chats.
-      </p>
       {model.state === 'loading' ? (
-        <div role="status" className={styles.progress}>
-          <p>{model.progress ? model.stage + ' · ' + model.progress + '%' : model.stage + '…'}</p>
-          <progress aria-label="Model loading" value={model.progress || undefined} max={100} />
-        </div>
+        <ModelLoader model={model} />
       ) : (
         <>
+          <p>
+            The first setup needs a large download and a compatible browser. Your browser can keep
+            the files for next time.
+          </p>
           {model.state === 'failed' && <p role="alert">{model.reason}</p>}
           <button type="button" className={styles.action} onClick={initLocalAI}>
             <ArrowDownTrayIcon className="size-[17px]" aria-hidden="true" />
-            {model.state === 'failed' ? 'Retry WebLLM' : 'Load WebLLM'}
+            {model.state === 'failed' ? 'Try again' : 'Enable on-device chat'}
           </button>
         </>
       )}
@@ -80,23 +78,18 @@ function ModelSetup() {
   );
 }
 
-function Conversation({
-  channel,
-  changeMode,
-  hasAccountChat,
-}: {
-  channel: Channel;
-  changeMode: () => void;
-  hasAccountChat: boolean;
-}) {
+function Conversation({ account }: { account?: SavedChat }) {
   const { model } = useMLC();
-  const { messages, draft, setDraft, pending, partial, error, send, clear, stop } =
-    useConversation(channel);
-  const [confirmSwitch, setConfirmSwitch] = useState(false);
+  const [local, setLocal] = useState(false);
+  // Only the selected conversation renders. The other stays in memory until this page closes.
+  const cloud = useConversation(account ? { kind: 'saved', chat: account } : { kind: 'temporary' });
+  const device = useConversation({ kind: 'browser' });
+  const { messages, draft, setDraft, pending, partial, error, send, clear, stop } = local
+    ? device
+    : cloud;
   const log = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLTextAreaElement>(null);
-  const local = channel.kind === 'browser';
-  const saved = channel.kind === 'saved';
+  const saved = !local && !!account;
   const setup = local && model.state !== 'ready';
   const empty = !messages.length && !pending;
   const TitleIcon = saved ? BookmarkIcon : ClockIcon;
@@ -110,15 +103,10 @@ function Conversation({
     if (!field) return;
     field.style.height = 'auto';
     field.style.height = field.scrollHeight + 'px';
-  }, [draft, setup]);
-
-  function switchChannel() {
-    if (draft || (!saved && !empty)) setConfirmSwitch(true);
-    else changeMode();
-  }
+  }, [draft, setup, local]);
 
   function submit() {
-    if (confirmSwitch || setup) return;
+    if (setup) return;
     void send();
     input.current?.focus();
   }
@@ -130,22 +118,14 @@ function Conversation({
           <TitleIcon className="size-[19px]" aria-hidden="true" />
           {saved ? 'Saved chat' : 'Temporary chat'}
         </h1>
-        <div className={styles.toggle} role="group" aria-label="Reply mode">
-          <button
-            aria-pressed={!local}
-            disabled={!!pending}
-            onClick={() => local && switchChannel()}
-          >
+        <div className={styles.toggle} data-device={local} role="group" aria-label="Reply mode">
+          <button aria-pressed={!local} disabled={!!pending} onClick={() => setLocal(false)}>
             <CloudIcon aria-hidden="true" />
             Cloud
           </button>
-          <button
-            aria-pressed={local}
-            disabled={!!pending}
-            onClick={() => !local && switchChannel()}
-          >
+          <button aria-pressed={local} disabled={!!pending} onClick={() => setLocal(true)}>
             <ComputerDesktopIcon aria-hidden="true" />
-            WebLLM
+            On device
           </button>
         </div>
         {saved ? (
@@ -154,14 +134,7 @@ function Conversation({
             <ArrowRightIcon aria-hidden="true" />
           </Link>
         ) : (
-          <button
-            className={styles.clear}
-            disabled={empty && !draft && !error}
-            onClick={() => {
-              setConfirmSwitch(false);
-              clear();
-            }}
-          >
+          <button className={styles.clear} disabled={empty && !draft && !error} onClick={clear}>
             <TrashIcon aria-hidden="true" />
             Clear chat
           </button>
@@ -169,30 +142,11 @@ function Conversation({
       </div>
       <p className={styles.notice}>
         {local
-          ? 'WebLLM runs on this device. Your chat is temporary and stays out of saved history.'
+          ? 'This conversation stays on your device, separate from Cloud. Leaving the page clears it.'
           : saved
-            ? 'Cloud replies are saved to your account. WebLLM opens a separate temporary chat.'
-            : 'This chat won’t appear in your history. Leaving or refreshing the page clears it.'}
+            ? 'Cloud chats are saved to your account. On-device conversations stay separate.'
+            : 'Each mode has its own temporary chat. Leaving or refreshing the page clears both.'}
       </p>
-      {confirmSwitch && (
-        <div className={styles.confirm} role="alert">
-          <span>
-            {saved
-              ? 'Discard your draft and open WebLLM?'
-              : 'Switching clears this temporary chat and draft.'}
-          </span>
-          <div>
-            <button onClick={() => setConfirmSwitch(false)}>Cancel</button>
-            <button className={styles.action} onClick={changeMode}>
-              {local
-                ? hasAccountChat
-                  ? 'Return to saved chat'
-                  : 'Switch to Cloud'
-                : 'Switch to WebLLM'}
-            </button>
-          </div>
-        </div>
-      )}
       <div className={styles.log} ref={log}>
         {setup ? (
           <ModelSetup />
@@ -236,7 +190,7 @@ function Conversation({
               ) : (
                 <article className={styles.assistant} key={index}>
                   <div className={styles.byline}>
-                    <Mark /> MentalMind {local ? '· WebLLM' : ''}
+                    <Mark /> MentalMind {local ? '· On device' : ''}
                   </div>
                   <ReplyText text={content} />
                 </article>
@@ -248,7 +202,7 @@ function Conversation({
                 {partial ? (
                   <article className={styles.assistant} aria-busy="true">
                     <div className={styles.byline}>
-                      <Mark /> MentalMind · WebLLM
+                      <Mark /> MentalMind · On device
                     </div>
                     <ReplyText text={partial} />
                   </article>
@@ -274,6 +228,7 @@ function Conversation({
             }}
           >
             <textarea
+              key={local ? 'device' : 'cloud'}
               ref={input}
               rows={1}
               autoComplete="off"
@@ -281,14 +236,8 @@ function Conversation({
               autoCorrect="off"
               aria-label="Message MentalMind"
               value={draft}
-              placeholder={
-                pending
-                  ? 'Waiting for a reply…'
-                  : local
-                    ? 'Message WebLLM on this device…'
-                    : 'Type a message…'
-              }
-              readOnly={!!pending || confirmSwitch}
+              placeholder={pending ? 'Waiting for a reply…' : 'Message MentalMind…'}
+              readOnly={!!pending}
               maxLength={MAX_MESSAGE_LENGTH}
               onChange={(event) => setDraft(event.target.value)}
               onKeyDown={(event) => {
@@ -311,11 +260,7 @@ function Conversation({
                 <StopIcon className="size-[23px]" aria-hidden="true" />
               </button>
             ) : (
-              <button
-                type="submit"
-                aria-label="Send message"
-                disabled={!!pending || !draft.trim() || confirmSwitch}
-              >
+              <button type="submit" aria-label="Send message" disabled={!!pending || !draft.trim()}>
                 <ArrowUpIcon className="size-[22px]" strokeWidth={2} aria-hidden="true" />
               </button>
             )}
@@ -325,7 +270,9 @@ function Conversation({
           {draft.length >= MAX_MESSAGE_LENGTH - 100 && (
             <span>{MAX_MESSAGE_LENGTH - draft.length} characters left · </span>
           )}
-          {local ? 'Local messages stay in this browser.' : 'Messages go to the cloud for a reply.'}{' '}
+          {local
+            ? 'On-device messages stay in this browser.'
+            : 'Messages go to the cloud for a reply.'}{' '}
           AI can make mistakes.
         </p>
       </div>
@@ -335,12 +282,15 @@ function Conversation({
 
 export default function ChatRoom({ saved }: { saved?: SavedChat }) {
   const { user } = useAuth();
-  const [local, setLocal] = useState(false);
-  const channel: Channel = local
-    ? { kind: 'browser' }
-    : saved
-      ? { kind: 'saved', chat: saved }
-      : { kind: 'temporary' };
+  const { releaseLocalAI } = useMLC();
+  useEffect(() => {
+    // Keep the engine warm across mode switches, but never beyond this chat.
+    window.addEventListener('pagehide', releaseLocalAI);
+    return () => {
+      window.removeEventListener('pagehide', releaseLocalAI);
+      releaseLocalAI();
+    };
+  }, [releaseLocalAI]);
 
   return (
     <div className={styles.page}>
@@ -355,12 +305,7 @@ export default function ChatRoom({ saved }: { saved?: SavedChat }) {
           </div>
         </div>
       </header>
-      <Conversation
-        key={channel.kind}
-        channel={channel}
-        changeMode={() => setLocal(!local)}
-        hasAccountChat={!!saved}
-      />
+      <Conversation account={saved} />
     </div>
   );
 }

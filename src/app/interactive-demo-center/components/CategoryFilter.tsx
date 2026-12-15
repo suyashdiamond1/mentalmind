@@ -18,11 +18,12 @@ export default function CategoryFilter({
       {categories.map((category) => (
         <button
           key={category}
+          aria-pressed={activeCategory === category}
           onClick={() => onCategoryChange(category)}
-          className={`px-4 py-2 text-sm font-medium rounded-md transition-intelligent flex items-center gap-2 ${
+          className={`px-4 py-2 text-sm font-medium rounded-full transition-intelligent flex items-center gap-2 ${
             activeCategory === category
-              ? 'bg-primary text-primary-foreground shadow-brand-md'
-              : 'bg-muted text-text-secondary hover:bg-primary/10 hover:text-primary'
+              ? 'bg-[#18594a] text-white'
+              : 'bg-[#e3ede1] text-[#193e36] hover:bg-[#c9dcca]'
           }`}
         >
           {category === 'All Demos' && <Icon name="Squares2X2Icon" size={16} />}

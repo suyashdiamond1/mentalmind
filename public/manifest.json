@@ -1,31 +1,19 @@
 {
-  "name": "MentalMind - Student Mental Health Support",
+  "name": "MentalMind | Student mental wellbeing",
   "short_name": "MentalMind",
-  "description": "AI-powered mental health chatbot providing 24/7 confidential support for students",
-  "start_url": "/",
+  "description": "Chat, track your mood and find support for student life.",
+  "start_url": "/homepage",
   "scope": "/",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#ffffff",
-  "theme_color": "#6366f1",
-  "categories": ["health", "productivity"],
-  "screenshots": [
-    {
-      "src": "/assets/images/screenshot-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/assets/images/screenshot-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    }
+  "background_color": "#faf9f3",
+  "theme_color": "#faf9f3",
+  "categories": [
+    "health",
+    "education"
   ],
   "icons": [
     {
-      "src": "/assets/images/logo.svg",
+      "src": "/images/imprint.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
@@ -33,41 +21,12 @@
   ],
   "shortcuts": [
     {
-      "name": "Start Chatting",
-      "short_name": "Chat",
-      "description": "Start a conversation with our AI counselor",
-      "url": "/chat",
-      "icons": [
-        {
-          "src": "/assets/images/chat-icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      "name": "Temporary chat",
+      "url": "/chat/temporary"
     },
     {
-      "name": "Mood Tracker",
-      "short_name": "Mood",
-      "description": "Track your emotional wellbeing",
-      "url": "/mood-tracker",
-      "icons": [
-        {
-          "src": "/assets/images/mood-icon-192.png",
-          "sizes": "192x192",
-          "type": "image/png"
-        }
-      ]
+      "name": "Mood tracker",
+      "url": "/mood-tracker"
     }
-  ],
-  "prefer_related_applications": false,
-  "share_target": {
-    "action": "/share",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "title": "title",
-      "text": "text",
-      "url": "url"
-    }
-  }
+  ]
 }

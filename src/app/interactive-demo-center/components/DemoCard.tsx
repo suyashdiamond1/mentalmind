@@ -1,8 +1,7 @@
 'use client';
 
-import { useState } from 'react';
+import Pattern from './Pattern';
 import Icon from '@/components/ui/AppIcon';
-import AppImage from '@/components/ui/AppImage';
 
 interface DemoCardProps {
   demo: {
@@ -12,83 +11,47 @@ interface DemoCardProps {
     category: string;
     difficulty: string;
     duration: string;
-    image: string;
-    alt: string;
+
     tags: string[];
   };
   onLaunch: (demoId: number) => void;
 }
 
 export default function DemoCard({ demo, onLaunch }: DemoCardProps) {
-  const [isHovered, setIsHovered] = useState(false);
-
-  const difficultyColors = {
-    Beginner: 'bg-success text-success-foreground',
-    Intermediate: 'bg-warning text-warning-foreground',
-    Advanced: 'bg-destructive text-destructive-foreground',
-  };
-
   return (
-    <div
-      className="bg-card border border-border rounded-lg overflow-hidden hover:shadow-brand-lg transition-smooth"
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-    >
-      <div className="relative h-48 overflow-hidden">
-        <AppImage
-          src={demo.image}
-          alt={demo.alt}
-          className={`w-full h-full object-cover transition-smooth ${
-            isHovered ? 'scale-110' : 'scale-100'
-          }`}
-        />
-        <div className="absolute top-3 right-3">
-          <span
-            className={`px-3 py-1 text-xs font-semibold rounded-full ${
-              difficultyColors[demo.difficulty as keyof typeof difficultyColors]
-            }`}
-          >
-            {demo.difficulty}
-          </span>
-        </div>
+    <div className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-[#193e36]/10 bg-white transition-shadow hover:shadow-[0_10px_32px_rgba(25,62,54,.08)]">
+      <div className="relative h-36 overflow-hidden">
+        <Pattern seed={demo.id} />
+        <span className="absolute left-4 top-4 rounded-full bg-[#faf9f3] px-3 py-1 text-xs font-semibold text-[#193e36]">
+          {demo.difficulty}
+        </span>
       </div>
-
-      <div className="p-6">
+      <div className="flex flex-1 flex-col p-6">
         <div className="flex items-center gap-2 mb-2">
-          <span className="px-2 py-1 text-xs font-medium text-accent bg-accent/10 rounded">
-            {demo.category}
-          </span>
+          <span className="text-xs font-medium text-[#18594a] mr-auto">{demo.category}</span>
           <div className="flex items-center gap-1 text-xs text-muted-foreground">
             <Icon name="ClockIcon" size={14} />
             <span>{demo.duration}</span>
           </div>
         </div>
 
-        <h3 className="text-lg font-semibold text-card-foreground mb-2">
+        <h3 className="font-serif text-2xl font-normal leading-tight tracking-tight text-[#193e36] mt-2 mb-3">
           {demo.title}
         </h3>
 
-        <p className="text-sm text-muted-foreground mb-4 line-clamp-2">
-          {demo.description}
-        </p>
+        <p className="text-sm leading-relaxed text-muted-foreground mb-5">{demo.description}</p>
 
         <div className="flex flex-wrap gap-2 mb-4">
           {demo.tags.map((tag, index) => (
-            <span
-              key={index}
-              className="px-2 py-1 text-xs text-text-secondary bg-muted rounded"
-            >
+            <span key={index} className="px-2 py-1 text-xs text-text-secondary bg-muted rounded">
               {tag}
             </span>
           ))}
         </div>
 
-        <button
-          onClick={() => onLaunch(demo.id)}
-          className="w-full px-4 py-2 text-sm font-semibold text-primary-foreground bg-action-blue rounded-md hover:shadow-cta-hover hover:scale-105 transition-intelligent flex items-center justify-center gap-2"
-        >
+        <button onClick={() => onLaunch(demo.id)} className="mm-button mt-auto w-full">
           <Icon name="PlayIcon" size={16} variant="solid" />
-          Launch Demo
+          Explore demo
         </button>
       </div>
     </div>

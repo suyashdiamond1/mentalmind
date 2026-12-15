@@ -1,19 +1,22 @@
-import type { Metadata } from 'next';
 import Header from '@/components/common/Header';
+import Footer from '@/components/common/Footer';
 import HomepageInteractive from './components/HomepageInteractive';
 
-export const metadata: Metadata = {
-  title: 'Student Mental Health Support - AI Chatbot',
-  description: 'Get confidential mental health support through our AI-powered chatbot. Track your mood, access resources, and connect with help when you need it.',
+export const metadata = {
+  title: 'MentalMind | Mental wellbeing for students',
+  description:
+    'Talk through student life, make a quick mood check-in or pause for a quiet moment. Try a temporary chat without an account.',
+  alternates: { canonical: 'https://mentalmind.in/homepage' },
 };
 
 export default function Homepage() {
   return (
-    <main className="min-h-screen bg-background">
+    <>
       <Header />
-      <div className="pt-16">
+      <main>
         <HomepageInteractive />
-      </div>
-    </main>
+      </main>
+      <Footer />
+    </>
   );
 }

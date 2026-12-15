@@ -1,67 +1,47 @@
-'use client';
+import { PlusIcon } from '@heroicons/react/24/outline';
+import Link from 'next/link';
+import s from './tour.module.css';
+
+const questions = [
+  [
+    'Do I need an account?',
+    'You can start a temporary chat straight away. An account gives you saved cloud conversations, a mood journal and a personal dashboard. You can leave your name blank.',
+  ],
+  [
+    'What happens to a temporary chat?',
+    'MentalMind keeps the conversation on this page and leaves it out of your saved history. Clear the chat, refresh or leave the page to remove it. Cloud mode sends messages and recent context to the AI service for replies.',
+  ],
+  [
+    'Can I keep messages on my device?',
+    'Yes. Select WebLLM in chat to run the model on your device. A compatible WebGPU browser and an initial model download are required. Local chats are temporary, including when you’re signed in.',
+  ],
+  [
+    'Is this a counselling service?',
+    'MentalMind offers AI conversations and self-guided tools. Only a qualified professional can provide clinical care. For time-sensitive help, use Urgent help at the top of the page.',
+  ],
+];
 
 export default function FeaturesGrid() {
-  const features = [
-    {
-      icon: '💬',
-      title: 'AI Mental Health Chatbot',
-      description: 'Chat with our compassionate AI trained to provide mental health support and coping strategies.',
-    },
-    {
-      icon: '📊',
-      title: 'Mood Tracking',
-      description: 'Monitor your emotional wellbeing over time with our intuitive mood tracking system.',
-    },
-    {
-      icon: '📚',
-      title: 'Resource Library',
-      description: 'Access curated mental health resources, coping techniques, and self-care guides.',
-    },
-    {
-      icon: '🚨',
-      title: 'Emergency Support',
-      description: 'Quick access to crisis hotlines and emergency mental health services when you need them.',
-    },
-    {
-      icon: '👥',
-      title: 'Peer Support Groups',
-      description: 'Connect with other students facing similar challenges in safe, moderated spaces.',
-    },
-    {
-      icon: '🔒',
-      title: 'Complete Privacy',
-      description: 'Your conversations and data are encrypted and kept completely confidential.',
-    },
-  ];
-
   return (
-    <section className="py-20 px-4 bg-gray-50">
-      <div className="max-w-6xl mx-auto">
-        <div className="text-center mb-16">
-          <h2 className="text-4xl font-bold text-gray-900 mb-4">
-            How We Support You
-          </h2>
-          <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-            Comprehensive mental health tools designed specifically for students
-          </p>
-        </div>
-        
-        <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-          {features?.map((feature, index) => (
-            <div
-              key={index}
-              className="bg-white rounded-xl p-8 shadow-lg hover:shadow-xl transition-all transform hover:-translate-y-1"
-            >
-              <div className="text-5xl mb-4">{feature?.icon}</div>
-              <h3 className="text-xl font-bold text-gray-900 mb-3">
-                {feature?.title}
-              </h3>
-              <p className="text-gray-600 leading-relaxed">
-                {feature?.description}
-              </p>
-            </div>
-          ))}
-        </div>
+    <section id="faq" className={'mm-container mm-reveal ' + s.faq}>
+      <div>
+        <h2>
+          Good to <em>know.</em>
+        </h2>
+        <Link prefetch={false} href="/contact">
+          Ask another question
+        </Link>
+      </div>
+      <div>
+        {questions.map(([title, copy]) => (
+          <details key={title}>
+            <summary>
+              {title}
+              <PlusIcon className="size-5 shrink-0" aria-hidden="true" />
+            </summary>
+            <p>{copy}</p>
+          </details>
+        ))}
       </div>
     </section>
   );

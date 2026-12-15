@@ -1,56 +1,29 @@
-'use client';
+import Link from 'next/link';
+import Header from '@/components/common/Header';
+import Footer from '@/components/common/Footer';
 
-import React from 'react';
-import { useRouter } from 'next/navigation';
-import Icon from '@/components/ui/AppIcon';
-
-const NotFound = () => {
-    const router = useRouter();
-
-    const handleGoHome = () => {
-        router?.push('/');
-    };
-
-    const handleGoBack = () => {
-        if (typeof window !== 'undefined') {
-            window.history?.back();
-        }
-    };
-
-    return (
-        <div className="min-h-screen flex flex-col items-center justify-center bg-background p-4">
-            <div className="text-center max-w-md">
-                <div className="flex justify-center mb-6">
-                    <div className="relative">
-                        <h1 className="text-9xl font-bold text-primary opacity-20">404</h1>
-                    </div>
-                </div>
-
-                <h2 className="text-2xl font-medium text-onBackground mb-2">Page Not Found</h2>
-                <p className="text-onBackground/70 mb-8">
-                    The page you're looking for doesn't exist. Let's get you back!
-                </p>
-
-                <div className="flex flex-col sm:flex-row gap-4 justify-center">
-                    <button
-                        onClick={handleGoBack}
-                        className="inline-flex items-center justify-center gap-2 bg-primary text-primary-foreground px-6 py-3 rounded-lg font-medium hover:bg-primary/90 transition-colors duration-200"
-                    >
-                        <Icon name="ArrowLeftIcon" size={16} />
-                        Go Back
-                    </button>
-
-                    <button
-                        onClick={handleGoHome}
-                        className="inline-flex items-center justify-center gap-2 border border-border bg-background text-foreground px-6 py-3 rounded-lg font-medium hover:bg-accent hover:text-accent-foreground transition-colors duration-200"
-                    >
-                        <Icon name="HomeIcon" size={16} />
-                        Back to Home
-                    </button>
-                </div>
-            </div>
+export default function NotFound() {
+  return (
+    <>
+      <Header />
+      <main className="mm-container mm-reveal py-24 text-center">
+        <p className="mm-eyebrow">404 · Page not found</p>
+        <h1 className="mx-auto my-7 max-w-3xl font-serif text-5xl font-normal tracking-tight sm:text-7xl">
+          Let’s find <em>our way back.</em>
+        </h1>
+        <p className="mx-auto mb-8 max-w-md text-[#52675d]">
+          This link may be out of date. You can go home or start a fresh conversation.
+        </p>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Link className="mm-button" href="/homepage">
+            Back to home
+          </Link>
+          <Link className="mm-button mm-secondary" href="/chat/temporary">
+            Temporary chat
+          </Link>
         </div>
-    );
-};
-
-export default NotFound;
+      </main>
+      <Footer />
+    </>
+  );
+}

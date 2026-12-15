@@ -1,114 +1,171 @@
-'use client';
+import Image from 'next/image';
+import Link from 'next/link';
+import {
+  ArrowRightIcon,
+  BuildingLibraryIcon,
+  InformationCircleIcon,
+  ComputerDesktopIcon,
+} from '@heroicons/react/24/outline';
 import Header from '@/components/common/Header';
+import Footer from '@/components/common/Footer';
+
+export const metadata = {
+  title: 'About us | MentalMind',
+  description: 'Meet Suyash Verma and learn why he built MentalMind for students and young people.',
+};
 
 export default function AboutPage() {
   return (
-    <div className="min-h-screen bg-stone-50/50 selection:bg-emerald-200">
+    <>
       <Header />
-      
-      {/* Hero Section */}
-      <section className="pt-32 pb-20 px-4">
-        <div className="max-w-4xl mx-auto text-center">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-stone-200 text-stone-600 text-sm font-semibold mb-8 shadow-sm">
-            <span className="text-xl">👋</span> Nice to meet you
-          </div>
-          <h1 className="text-5xl md:text-7xl font-bold text-stone-800 tracking-tight mb-6">
-            Building a <span className="text-emerald-700">safe space</span> for students everywhere.
-          </h1>
-          <p className="text-xl text-stone-500 leading-relaxed max-w-2xl mx-auto">
-            MentalMind was born out of a simple realization: students need accessible, private, and judgment-free mental health support right in their pockets.
-          </p>
-        </div>
-      </section>
-
-      {/* Founder Section with Blended Image */}
-      <section className="py-20 px-4 bg-white border-y border-stone-100">
-        <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-start gap-16">
-          
-          {/* Photo Container with stunning blending effect */}
-          <div className="w-full md:w-5/12 relative group md:sticky md:top-32 mb-8 md:mb-0">
-            {/* Decorative background blobs */}
-            <div className="absolute -inset-4 bg-gradient-to-r from-emerald-100 to-teal-50 rounded-[3rem] blur-2xl opacity-70 group-hover:opacity-100 transition-opacity duration-700"></div>
-            
-            <div className="relative aspect-[4/5] rounded-[2.5rem] overflow-hidden bg-stone-100 border border-white shadow-2xl">
-              <img 
-                src="/founder.png" 
-                alt="Suyash Verma - Founder of MentalMind"
-                className="w-full h-full object-cover mix-blend-multiply filter contrast-125 saturate-50 transition-transform duration-700 group-hover:scale-105"
-                onError={(e) => {
-                  const target = e.target as HTMLImageElement;
-                  target.src = "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=1000&auto=format&fit=crop";
-                }}
+      <main className="text-[#193e36]">
+        <section className="mm-container pt-12 pb-14 md:py-20 lg:py-24">
+          <div className="grid items-center gap-12 lg:grid-cols-[1.25fr_1fr] lg:gap-20">
+            <div className="mm-reveal">
+              <p className="mm-eyebrow">About MentalMind</p>
+              <h1 className="mt-5 font-serif text-[clamp(2.6rem,5.6vw,5.1rem)] font-normal leading-[1.05] tracking-[-0.045em] text-balance">
+                A place to talk, <em className="text-[#486f59]">built by a student.</em>
+              </h1>
+              <p className="mt-7 max-w-[32rem] text-lg leading-relaxed text-[#50665f]">
+                MentalMind began with a question. Where can a student go when things feel
+                overwhelming and it’s hard to ask for help?
+              </p>
+              <a
+                href="#our-story"
+                className="group mt-8 inline-flex items-center gap-3 font-semibold text-[#18594a]"
+              >
+                Read the founder’s story
+                <ArrowRightIcon
+                  aria-hidden="true"
+                  className="size-5 rotate-90 transition-transform motion-safe:group-hover:translate-y-1"
+                />
+              </a>
+            </div>
+            <figure className="mm-reveal relative mx-auto w-full max-w-[27rem] lg:ml-auto lg:mr-5">
+              <div
+                className="absolute right-0 sm:-right-[4%] top-[8%] h-[86%] w-full rotate-[4deg] rounded-[50%_50%_2rem_2rem/42%_42%_2rem_2rem] bg-[#e3ede1]"
+                aria-hidden="true"
               />
-              {/* Premium gradient overlays */}
-              <div className="absolute inset-0 bg-gradient-to-t from-emerald-900/60 via-emerald-900/20 to-transparent mix-blend-overlay"></div>
-              <div className="absolute inset-0 bg-gradient-to-br from-emerald-500/20 to-transparent mix-blend-color"></div>
-              
-              <div className="absolute bottom-0 left-0 right-0 p-8 text-white transform translate-y-4 group-hover:translate-y-0 transition-transform duration-500">
-                <p className="text-sm font-bold uppercase tracking-widest text-emerald-200 mb-1">Founder & Developer</p>
-                <h3 className="text-3xl font-semibold">Suyash Verma</h3>
+              <div className="relative aspect-[4/4.7] overflow-hidden rounded-[50%_50%_1.6rem_1.6rem/42%_42%_1.6rem_1.6rem] bg-[#e3ede1]">
+                <Image
+                  src="/founder.png"
+                  alt="Suyash Verma"
+                  fill
+                  priority
+                  sizes="(max-width: 540px) 88vw, 432px"
+                  className="object-cover object-top transition-transform duration-700 motion-safe:hover:scale-[1.02]"
+                />
               </div>
-            </div>
+              <figcaption className="relative mt-4 flex flex-wrap items-center justify-between gap-2 px-1 text-sm">
+                <strong className="text-base font-semibold">Suyash Verma</strong>
+                <span className="text-[#526a61]">Founder &amp; developer</span>
+              </figcaption>
+            </figure>
           </div>
+        </section>
 
-          <div className="w-full md:w-7/12 space-y-12">
+        <section
+          id="our-story"
+          className="scroll-mt-2 bg-[#e3ede1] py-14 md:py-24"
+          aria-labelledby="story-title"
+        >
+          <div className="mm-container mm-reveal grid gap-8 lg:grid-cols-[1fr_1.55fr] lg:gap-20">
             <div>
-              <h2 className="text-3xl font-bold text-stone-800 mb-6">The Story Behind MentalMind</h2>
-              <p className="text-stone-600 leading-relaxed text-lg mb-4">
-                As a student, I witnessed firsthand the silent epidemic of academic burnout and the immense pressure placed on our generation. I also saw the friction involved in seeking immediate, private help when things felt overwhelming. I built MentalMind to eliminate that friction.
-              </p>
-              <p className="text-stone-600 leading-relaxed text-lg mb-4">
-                MentalMind is an AI companion engineered to provide high-quality emotional support without sacrificing privacy or performance.
-              </p>
+              <p className="mm-eyebrow">In Suyash’s words</p>
+              <h2
+                id="story-title"
+                className="mt-4 max-w-lg font-serif text-4xl font-normal leading-tight tracking-tight md:text-5xl"
+              >
+                How MentalMind began
+              </h2>
             </div>
-
             <div>
-              <h3 className="text-2xl font-bold text-stone-800 mb-4">Zero-Egress Architecture</h3>
-              <p className="text-stone-600 leading-relaxed text-lg mb-4">
-                Most AI platforms operate as simple wrappers, transmitting sensitive user inputs to third-party cloud servers. In digital healthcare, this is a massive privacy liability.
-              </p>
-              <p className="text-stone-600 leading-relaxed text-lg mb-4">
-                To solve this, MentalMind leverages a custom zero-egress architecture. By applying rigorous algorithmic optimization and extreme mixed-precision quantization, I compressed a 1.1-billion parameter neural network (TinyLlama) to run entirely within the browser via WebGPU. Your text never leaves your local RAM. By shifting inference completely to the edge device, MentalMind guarantees absolute data privacy, zero network latency, and infinite scalability.
-              </p>
-            </div>
-
-            <div>
-              <h3 className="text-2xl font-bold text-stone-800 mb-4">Built for Institutional Integration</h3>
-              <p className="text-stone-600 leading-relaxed text-lg mb-4">
-                MentalMind is engineered to function beyond a standalone personal companion. Because its decentralized compute model inherently bypasses massive data-governance hurdles, the platform is designed to be integrated seamlessly into broader university support ecosystems. It acts as a highly secure, private triage layer, autonomously bridging the gap between student hesitation and professional campus resources.
-              </p>
-            </div>
-
-            <div className="p-8 bg-emerald-50 border border-emerald-100 rounded-3xl">
-              <h3 className="text-2xl font-bold text-emerald-900 mb-4">About the Founder: Suyash Verma</h3>
-              <p className="text-emerald-800 leading-relaxed text-lg">
-                Suyash is a systems architecture and algorithms enthusiast dedicated to leveraging computational rigor for social impact. Operating at the intersection of competitive programming and applied machine learning, he built MentalMind to solve the real-world technical and ethical bottlenecks in digital healthcare access.
-              </p>
-            </div>
-            
-            <div className="p-6 bg-red-50 border border-red-100 rounded-2xl">
-              <h4 className="text-red-800 font-bold mb-2 flex items-center gap-2">
-                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" /></svg>
-                Important Clinical Disclaimer
-              </h4>
-              <p className="text-sm text-red-700 leading-relaxed">
-                MentalMind is an AI-driven emotional support companion, not a licensed medical professional, therapist, or crisis intervention service. It cannot diagnose or treat mental health conditions. If you are experiencing a mental health emergency, severe distress, or having thoughts of self-harm, please contact emergency services or a national crisis lifeline immediately.
+              <blockquote className="font-serif text-[clamp(1.45rem,2.35vw,2rem)] leading-[1.44] tracking-[-0.02em]">
+                “As a student, I witnessed firsthand the silent epidemic of academic burnout and the
+                immense pressure placed on our generation. I also saw the friction involved in
+                seeking immediate, private help when things felt overwhelming. I built MentalMind to
+                eliminate that friction.”
+              </blockquote>
+              <p className="mt-7 border-t border-[#193e36]/15 pt-6 leading-relaxed text-[#405d52]">
+                Suyash brings his work in competitive programming, systems architecture and applied
+                machine learning to a practical challenge. He wants students to be able to talk
+                through a tough moment, wherever they are.
               </p>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* Mission Section */}
-      <section className="py-24 px-4 bg-emerald-900 text-center relative overflow-hidden">
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] bg-emerald-800/50 rounded-full blur-3xl -z-10 opacity-50"></div>
-        <div className="max-w-3xl mx-auto z-10 relative">
-          <h2 className="text-4xl md:text-5xl font-bold text-white mb-8">Our Mission</h2>
-          <p className="text-xl text-emerald-100/90 leading-relaxed font-medium">
-            "To democratize mental health support by providing every student with a private, intelligent, and compassionate digital companion, entirely for free."
-          </p>
-        </div>
-      </section>
-    </div>
+        <section className="mm-container py-16 md:py-24" aria-label="Our approach">
+          <div className="grid gap-12 md:grid-cols-2 md:gap-20">
+            <article className="mm-reveal">
+              <ComputerDesktopIcon className="mb-5 size-8 text-[#18594a]" aria-hidden="true" />
+              <h2 className="font-serif text-3xl font-normal tracking-tight sm:text-4xl">
+                A choice about privacy
+              </h2>
+              <p className="my-5 leading-relaxed text-[#50665f]">
+                On a compatible device, you can download a compact language model and use WebLLM in
+                temporary chat. WebGPU lets your browser generate replies on your device. In server
+                mode, the AI service receives your messages to generate a reply.
+              </p>
+              <Link
+                href="/chat/temporary"
+                className="group inline-flex items-center gap-2 font-semibold text-[#18594a]"
+              >
+                Try temporary chat{' '}
+                <ArrowRightIcon
+                  className="size-4 transition-transform motion-safe:group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </article>
+            <article className="mm-reveal">
+              <BuildingLibraryIcon className="mb-5 size-8 text-[#18594a]" aria-hidden="true" />
+              <h2 className="font-serif text-3xl font-normal tracking-tight sm:text-4xl">
+                Alongside campus support
+              </h2>
+              <p className="my-5 leading-relaxed text-[#50665f]">
+                For a student who feels unsure about reaching out, a conversation can be a first
+                step. We’re building MentalMind to work alongside universities and help students
+                find their way to professional support on campus.
+              </p>
+              <Link
+                href="/contact"
+                className="group inline-flex items-center gap-2 font-semibold text-[#18594a]"
+              >
+                Talk to us about a partnership{' '}
+                <ArrowRightIcon
+                  className="size-4 transition-transform motion-safe:group-hover:translate-x-1"
+                  aria-hidden="true"
+                />
+              </Link>
+            </article>
+          </div>
+          <aside className="mt-12 flex gap-4 rounded-2xl bg-[#f6e9dc] p-6 text-sm leading-relaxed text-[#704125] md:mt-16">
+            <InformationCircleIcon aria-hidden="true" className="size-6 shrink-0" />
+            <p>
+              MentalMind offers AI support. It cannot diagnose or treat conditions, replace
+              professional care or respond to emergencies. If you’re in immediate danger, contact
+              local emergency services.
+            </p>
+          </aside>
+        </section>
+
+        <section className="bg-[#193e36] px-6 py-16 text-center text-[#faf9f3] md:py-24">
+          <div className="mm-reveal mx-auto max-w-4xl">
+            <h2 className="text-xs font-bold uppercase tracking-[0.2em] text-[#edc39d]">
+              Our mission
+            </h2>
+            <p className="my-7 font-serif text-3xl leading-tight tracking-tight text-balance md:text-[2.8rem]">
+              “To democratize mental health support by providing every student with a private,
+              intelligent, and compassionate digital companion, entirely for free.”
+            </p>
+            <Link href="/funding-and-impact" className="mm-button mm-secondary">
+              Explore funding &amp; impact <ArrowRightIcon aria-hidden="true" className="size-4" />
+            </Link>
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
   );
 }

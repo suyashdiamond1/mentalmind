@@ -1,16 +1,13 @@
-'use client';
-
 export default function ContactHero() {
   return (
-    <section className="bg-stone-50 py-24 px-4 border-b border-stone-100">
-      <div className="max-w-4xl mx-auto text-center">
-        <h1 className="text-4xl md:text-5xl font-semibold mb-4 text-stone-800 flex items-center justify-center gap-3">
-          <span className="text-4xl">👋</span> Get in Touch
-        </h1>
-        <p className="text-xl text-stone-500 font-medium">
-          Have questions? Need support? We are here to help.
-        </p>
-      </div>
-    </section>
+    <div className="mb-8">
+      <p className="mm-eyebrow">Contact the team</p>
+      <h1 className="mt-5 font-serif text-[clamp(3rem,5.8vw,5.2rem)] font-normal leading-[1.06] tracking-[-0.045em]">
+        Get in <em className="text-[#486f59]">touch.</em>
+      </h1>
+      <p className="mt-5 max-w-md text-lg leading-relaxed text-[#50665f]">
+        Have a question, an idea or feedback on MentalMind? We’d love to hear from you.
+      </p>
+    </div>
   );
 }

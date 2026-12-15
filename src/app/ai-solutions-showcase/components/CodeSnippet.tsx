@@ -37,8 +37,8 @@ export default function CodeSnippet({ title, language, code }: CodeSnippetProps)
   }
 
   return (
-    <div className="bg-card border border-border rounded-lg overflow-hidden">
-      <div className="flex items-center justify-between px-4 py-3 bg-muted border-b border-border">
+    <div className="bg-card border border-border rounded-3xl overflow-hidden">
+      <div className="flex flex-wrap gap-2 items-center justify-between px-4 py-3 bg-muted border-b border-border">
         <div className="flex items-center space-x-2">
           <Icon name="CodeBracketIcon" size={20} className="text-primary" />
           <span className="text-sm font-semibold text-card-foreground">{title}</span>
@@ -52,8 +52,8 @@ export default function CodeSnippet({ title, language, code }: CodeSnippetProps)
           <span>{copied ? 'Copied!' : 'Copy'}</span>
         </button>
       </div>
-      <div className="p-4 bg-secondary/5 overflow-x-auto">
-        <pre className="text-sm text-card-foreground font-mono">
+      <div className="p-6 bg-[#193e36] overflow-x-auto">
+        <pre className="text-sm text-[#e3ede1] font-mono">
           <code>{code}</code>
         </pre>
       </div>

@@ -1,7 +1,10 @@
 export interface Database {
   public: {
+    Views: Record<string, never>;
+    Functions: Record<string, never>;
     Tables: {
       user_profiles: {
+        Relationships: [];
         Row: {
           id: string;
           email: string;
@@ -43,6 +46,7 @@ export interface Database {
         };
       };
       chat_sessions: {
+        Relationships: [];
         Row: {
           id: string;
           user_id: string;
@@ -72,6 +76,7 @@ export interface Database {
         };
       };
       chat_messages: {
+        Relationships: [];
         Row: {
           id: string;
           session_id: string;
@@ -101,6 +106,7 @@ export interface Database {
         };
       };
       mood_entries: {
+        Relationships: [];
         Row: {
           id: string;
           user_id: string;
@@ -127,11 +133,17 @@ export interface Database {
         };
       };
       resources: {
+        Relationships: [];
         Row: {
           id: string;
           title: string;
           description: string;
-          category: 'coping_strategies' | 'emergency_contacts' | 'self_care' | 'professional_help' | 'peer_support';
+          category:
+            | 'coping_strategies'
+            | 'emergency_contacts'
+            | 'self_care'
+            | 'professional_help'
+            | 'peer_support';
           content: string;
           url: string | null;
           phone_number: string | null;
@@ -143,7 +155,12 @@ export interface Database {
           id?: string;
           title: string;
           description: string;
-          category: 'coping_strategies' | 'emergency_contacts' | 'self_care' | 'professional_help' | 'peer_support';
+          category:
+            | 'coping_strategies'
+            | 'emergency_contacts'
+            | 'self_care'
+            | 'professional_help'
+            | 'peer_support';
           content: string;
           url?: string | null;
           phone_number?: string | null;
@@ -155,7 +172,12 @@ export interface Database {
           id?: string;
           title?: string;
           description?: string;
-          category?: 'coping_strategies' | 'emergency_contacts' | 'self_care' | 'professional_help' | 'peer_support';
+          category?:
+            | 'coping_strategies'
+            | 'emergency_contacts'
+            | 'self_care'
+            | 'professional_help'
+            | 'peer_support';
           content?: string;
           url?: string | null;
           phone_number?: string | null;
@@ -165,6 +187,7 @@ export interface Database {
         };
       };
       saved_resources: {
+        Relationships: [];
         Row: {
           id: string;
           user_id: string;
@@ -188,6 +211,7 @@ export interface Database {
         };
       };
       emergency_contacts: {
+        Relationships: [];
         Row: {
           id: string;
           user_id: string;

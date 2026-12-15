@@ -1,39 +1,39 @@
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 import type { Database } from '@/types/database.types';
 
 /**
  * ============================================
  * Supabase Client Configuration
  * ============================================
- * 
+ *
  * This file initializes the Supabase client for use throughout the application.
- * 
+ *
  * 🔑 ENVIRONMENT VARIABLES REQUIRED:
  * - NEXT_PUBLIC_SUPABASE_URL: Your Supabase project URL
  * - NEXT_PUBLIC_SUPABASE_ANON_KEY: Your Supabase anonymous/public key
- * 
+ *
  * 🌐 PUBLIC VARIABLES:
  * These variables are prefixed with NEXT_PUBLIC_ which means they are exposed
  * to the browser. This is safe for the anon key as it's designed to be public.
- * 
+ *
  * ============================================
  * SETUP INSTRUCTIONS
  * ============================================
- * 
+ *
  * For LOCAL DEVELOPMENT:
  * 1. Get your Supabase credentials:
  *    - Go to: https://app.supabase.com
  *    - Select your project
  *    - Go to: Settings → API
  *    - Copy: Project URL and anon/public key
- * 
+ *
  * 2. Add to .env file:
  *    NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
  *    NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...
- * 
+ *
  * For PRODUCTION (Netlify/Vercel):
  * Add both variables to your deployment platform's environment settings
- * 
+ *
  * ============================================
  */
 
@@ -71,11 +71,11 @@ if (!supabaseUrl || !supabaseAnonKey) {
  * ==========================================
  * Create Supabase Client
  * ==========================================
- * 
+ *
  * This client can be used in both client-side and server-side code.
  * The anon key is safe to use in the browser as Supabase has built-in
  * security through Row Level Security (RLS) policies.
- * 
+ *
  * ⚠️ SECURITY NOTE:
  * Always use the anon/public key (not the service role key) for client-side code.
  * The service role key bypasses RLS and should ONLY be used in secure server environments.
@@ -83,19 +83,15 @@ if (!supabaseUrl || !supabaseAnonKey) {
 // Create the Supabase client only when configuration is present.
 // If the environment variables are missing we export a lightweight stub
 // that surfaces a clear error instead of crashing during module evaluation.
-let _supabase: any = null;
+let _supabase: SupabaseClient<Database>;
 if (supabaseUrl && supabaseAnonKey) {
-  _supabase = createClient<Database>(
-    supabaseUrl,
-    supabaseAnonKey,
-    {
-      auth: {
-        persistSession: true,
-        autoRefreshToken: true,
-        detectSessionInUrl: typeof window !== 'undefined',
-      },
-    }
-  );
+  _supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
+    auth: {
+      persistSession: true,
+      autoRefreshToken: true,
+      detectSessionInUrl: typeof window !== 'undefined',
+    },
+  });
 } else {
   const missing = [];
   if (!supabaseUrl) missing.push('NEXT_PUBLIC_SUPABASE_URL');
@@ -107,23 +103,20 @@ if (supabaseUrl && supabaseAnonKey) {
     ', '
   )} in your environment (e.g. .env.local) and restart the dev server.`;
 
-  _supabase = new Proxy(
-    {},
-    {
-      get() {
-        throw new Error(message);
-      },
-      apply() {
-        throw new Error(message);
-      },
-      construct() {
-        throw new Error(message);
-      },
-    }
-  );
+  _supabase = new Proxy({} as SupabaseClient<Database>, {
+    get() {
+      throw new Error(message);
+    },
+    apply() {
+      throw new Error(message);
+    },
+    construct() {
+      throw new Error(message);
+    },
+  });
 }
 
-export const supabase = _supabase as typeof import('@supabase/supabase-js').SupabaseClient;
+export const supabase = _supabase;
 
 /**
  * ==========================================
@@ -133,7 +126,7 @@ export const supabase = _supabase as typeof import('@supabase/supabase-js').Supa
 
 /**
  * Check if Supabase is properly configured
- * 
+ *
  * @returns {boolean} True if both required environment variables are set
  */
 export function isSupabaseConfigured(): boolean {
@@ -142,7 +135,7 @@ export function isSupabaseConfigured(): boolean {
 
 /**
  * Get Supabase configuration status
- * 
+ *
  * @returns {object} Configuration status details
  */
 export function getSupabaseConfigStatus() {

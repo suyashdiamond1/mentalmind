@@ -1,212 +1,190 @@
 'use client';
-import { useState, useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '../../lib/supabase/client';
-import Header from '@/components/common/Header';
 
-interface MoodEntry {
-  id: string;
-  mood_level: string;
-  notes: string | null;
-  created_at: string;
-}
+import { useState, useEffect } from 'react';
+import Link from 'next/link';
+import { ArrowLeftIcon } from '@heroicons/react/24/outline';
+import Header from '@/components/common/Header';
+import {
+  MoodLog,
+  MoodMark,
+  moodChoices,
+  useJournalUser,
+  type MoodEntry,
+} from '@/components/account/Journal';
+import { Notice } from '@/components/account/AccountShell';
+import { supabase } from '@/lib/supabase/client';
 
 export default function MoodTrackerPage() {
-  const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
-  const [selectedMood, setSelectedMood] = useState<string>('');
+  const userId = useJournalUser();
+  return (
+    <>
+      <Header />
+      <main className="mm-container pb-20 pt-8 text-[#193e36]">
+        {userId ? (
+          <MoodJournal userId={userId} key={userId} />
+        ) : (
+          <p role="status">Opening your mood tracker…</p>
+        )}
+      </main>
+    </>
+  );
+}
+
+function MoodJournal({ userId }: { userId: string }) {
+  const [selected, setSelected] = useState<MoodEntry['mood_level']>();
   const [notes, setNotes] = useState('');
-  const [loading, setLoading] = useState(false);
-  const [recentEntries, setRecentEntries] = useState<MoodEntry[]>([]);
-
+  const [status, setStatus] = useState<'idle' | 'saving' | 'saved' | 'error'>('idle');
+  const [entries, setEntries] = useState<MoodEntry[]>();
+  const [loadError, setLoadError] = useState(false);
+  const [refresh, setRefresh] = useState(0);
+  const saving = status === 'saving';
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login');
+    let active = true;
+    async function load() {
+      setLoadError(false);
+      try {
+        const { data, error } = await supabase
+          .from('mood_entries')
+          .select('id,mood_level,notes,created_at')
+          .eq('user_id', userId)
+          .order('created_at', { ascending: false })
+          .limit(10);
+        if (error) throw error;
+        if (active) setEntries(data || []);
+      } catch {
+        if (active) setLoadError(true);
+      }
     }
-  }, [user, authLoading, router]);
+    void load();
+    return () => {
+      active = false;
+    };
+  }, [userId, refresh]);
 
-  useEffect(() => {
-    if (user) {
-      loadRecentEntries();
-    }
-  }, [user]);
-
-  const loadRecentEntries = async () => {
+  async function save(event: React.FormEvent) {
+    event.preventDefault();
+    if (saving || !selected) return;
+    setStatus('saving');
     try {
-      const { data, error } = await supabase
+      const { error } = await supabase
         .from('mood_entries')
-        .select('*')
-        .eq('user_id', user?.id)
-        .order('created_at', { ascending: false })
-        .limit(10);
-
+        .insert({ user_id: userId, mood_level: selected, notes: notes.trim() || null });
       if (error) throw error;
-      setRecentEntries(data || []);
-    } catch (error) {
-      console.error('Error loading entries:', error);
-    }
-  };
-
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!selectedMood) return;
-
-    setLoading(true);
-    try {
-      const { error } = await supabase.from('mood_entries').insert({
-        user_id: user?.id,
-        mood_level: selectedMood,
-        notes: notes?.trim() || null,
-      });
-
-      if (error) throw error;
-
-      // Reset form
-      setSelectedMood('');
+      setStatus('saved');
+      setSelected(undefined);
       setNotes('');
-      
-      // Reload entries
-      await loadRecentEntries();
-
-      alert('Mood entry saved successfully!');
-    } catch (error) {
-      console.error('Error saving mood:', error);
-      alert('Failed to save mood entry. Please try again.');
-    } finally {
-      setLoading(false);
+      setRefresh((n) => n + 1);
+    } catch {
+      setStatus('error');
     }
-  };
-
-  const moods = [
-    { value: 'very_happy', emoji: '😄', label: 'Very Happy', color: 'bg-green-500' },
-    { value: 'happy', emoji: '😊', label: 'Happy', color: 'bg-green-400' },
-    { value: 'neutral', emoji: '😐', label: 'Neutral', color: 'bg-yellow-400' },
-    { value: 'sad', emoji: '😔', label: 'Sad', color: 'bg-orange-400' },
-    { value: 'very_sad', emoji: '😢', label: 'Very Sad', color: 'bg-red-500' },
-  ];
-
-  const getMoodData = (moodValue: string) => {
-    return moods?.find((m) => m?.value === moodValue);
-  };
-
-  if (authLoading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-stone-50">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-emerald-600 mx-auto"></div>
-          <p className="mt-4 text-stone-600 font-medium">Loading...</p>
-        </div>
-      </div>
-    );
   }
 
   return (
-    <div className="min-h-screen bg-stone-50">
-      <Header />
-      <main className="pt-24 pb-12 px-4">
-        <div className="max-w-4xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-4xl font-semibold text-stone-800 mb-2">Mood Tracker <span className="text-3xl">🌿</span></h1>
-            <p className="text-stone-500 font-medium">
-              Track your emotional wellbeing and identify patterns over time
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-stone-100 p-8">
-              <h2 className="text-2xl font-semibold text-stone-800 mb-6">How are you feeling?</h2>
-              <form onSubmit={handleSubmit} className="space-y-6">
-                <div className="grid grid-cols-5 gap-3">
-                  {moods?.map((mood) => (
-                    <button
-                      key={mood?.value}
-                      type="button"
-                      onClick={() => setSelectedMood(mood?.value)}
-                      className={`flex flex-col items-center p-4 rounded-xl border-2 transition-all ${
-                        selectedMood === mood?.value
-                          ? 'border-emerald-600 bg-emerald-50/50 scale-[1.02] shadow-sm' :'border-stone-100 hover:border-emerald-200 hover:bg-stone-50'
-                      }`}
-                    >
-                      <span className="text-4xl mb-2 transition-transform">{mood?.emoji}</span>
-                      <span className="text-xs text-stone-600 font-medium text-center">{mood?.label}</span>
-                    </button>
-                  ))}
-                </div>
-
-                <div>
-                  <label className="block text-sm font-medium text-stone-700 mb-2">
-                    Notes (Optional)
-                  </label>
-                  <textarea
-                    value={notes}
-                    onChange={(e) => setNotes(e.target.value)}
-                    placeholder="How are you feeling? What's on your mind?"
-                    rows={4}
-                    className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm text-stone-800"
+    <>
+      <Link
+        href="/dashboard"
+        className="inline-flex items-center gap-2 text-sm font-semibold hover:underline"
+      >
+        <ArrowLeftIcon className="size-4" aria-hidden="true" />
+        Dashboard
+      </Link>
+      <div className="mm-reveal mt-9">
+        <p className="mm-eyebrow">Mood tracker</p>
+        <h1 className="mt-4 font-serif text-[clamp(40px,5.2vw,66px)] font-normal leading-[1.06] tracking-[-.04em]">
+          How are you <em>feeling?</em>
+        </h1>
+        <p className="mt-4 max-w-xl text-base text-[#53665d]">
+          Choose the closest match for this moment. Add a few words if you’d like to remember what
+          was happening.
+        </p>
+      </div>
+      <div className="mt-9 grid gap-10 lg:grid-cols-[1.3fr_1fr] lg:gap-14">
+        <form
+          onSubmit={save}
+          className="self-start rounded-[26px] border border-[#dae2d7] bg-white p-4 sm:p-8"
+        >
+          <fieldset disabled={saving}>
+            <legend className="mb-5 font-semibold">My mood right now</legend>
+            <div className="grid grid-cols-5 gap-1 sm:gap-3">
+              {moodChoices.map((m) => (
+                <label key={m.id} className="group flex cursor-pointer">
+                  <input
+                    className="peer sr-only"
+                    type="radio"
+                    name="mood"
+                    required
+                    checked={m.id === selected}
+                    value={m.id}
+                    onChange={() => {
+                      setSelected(m.id);
+                      setStatus('idle');
+                    }}
                   />
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={!selectedMood || loading}
-                  className="w-full px-6 py-3.5 bg-emerald-700 text-white rounded-xl font-medium hover:bg-emerald-800 disabled:bg-stone-300 disabled:text-stone-500 transition-colors shadow-sm"
-                >
-                  {loading ? 'Saving...' : 'Save Mood Entry'}
-                </button>
-              </form>
+                  <span className="flex w-full flex-col items-center gap-2 rounded-2xl border-2 border-transparent py-3 text-center text-xs font-medium transition-colors group-hover:bg-[#f1f5ef] peer-checked:border-[#18594a] peer-checked:bg-[#eaf2e9] peer-focus-visible:ring-2 peer-focus-visible:ring-[#18594a] peer-focus-visible:ring-offset-2 sm:text-sm">
+                    <span className="block w-[80%] max-w-14 transition-transform duration-300 motion-safe:group-hover:-translate-y-1">
+                      <MoodMark value={m.id} />
+                    </span>
+                    {m.label}
+                  </span>
+                </label>
+              ))}
             </div>
-
-            <div className="bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-stone-100 p-8">
-              <h2 className="text-2xl font-semibold text-stone-800 mb-6">Recent Entries</h2>
-              {recentEntries?.length > 0 ? (
-                <div className="space-y-3 max-h-96 overflow-y-auto">
-                  {recentEntries?.map((entry) => {
-                    const moodData = getMoodData(entry?.mood_level);
-                    return (
-                      <div key={entry?.id} className="p-4 bg-stone-50 rounded-2xl border border-stone-100">
-                        <div className="flex items-center justify-between mb-2">
-                          <div className="flex items-center gap-3">
-                            <span className="text-3xl">{moodData?.emoji}</span>
-                            <div>
-                              <p className="font-medium text-stone-800 capitalize">
-                                {entry?.mood_level?.replace('_', ' ')}
-                              </p>
-                              <p className="text-xs text-stone-500">
-                                {new Date(entry?.created_at)?.toLocaleString()}
-                              </p>
-                            </div>
-                          </div>
-                        </div>
-                        {entry?.notes && (
-                          <p className="text-sm text-stone-600 mt-2 pl-12 leading-relaxed">{entry?.notes}</p>
-                        )}
-                      </div>
-                    );
-                  })}
-                </div>
-              ) : (
-                <div className="text-center py-12">
-                  <p className="text-stone-500 font-medium">No mood entries yet</p>
-                  <p className="text-sm text-stone-400 mt-2">Start tracking your mood today!</p>
-                </div>
-              )}
+            <label htmlFor="notes" className="mb-2 mt-7 block text-sm font-semibold">
+              Notes <span className="font-normal text-[#53665d]">(optional)</span>
+            </label>
+            <textarea
+              id="notes"
+              autoComplete="off"
+              rows={4}
+              className="w-full rounded-2xl border-[#cad8cd] bg-[#fafbf8] p-4 text-base focus:border-[#18594a] focus:ring-[#18594a]"
+              value={notes}
+              onChange={(e) => {
+                setNotes(e.target.value);
+                setStatus('idle');
+              }}
+              placeholder="What stands out about today?"
+            />
+          </fieldset>
+          <button
+            className="mm-button mt-5 w-full disabled:cursor-default disabled:opacity-60"
+            disabled={saving || !selected}
+          >
+            {saving ? 'Saving…' : 'Save check-in'}
+          </button>
+          {status === 'saved' && (
+            <div className="mt-4">
+              <Notice>Check-in saved.</Notice>
             </div>
-          </div>
-
-          <div className="mt-8 bg-stone-50 border border-stone-200 rounded-[2rem] p-8 shadow-sm">
-            <h3 className="font-semibold text-stone-800 mb-4 flex items-center gap-2">
-              <span className="text-xl">💡</span> Why Track Your Mood?
-            </h3>
-            <ul className="text-sm text-stone-600 space-y-3">
-              <li className="flex items-center gap-2"><span>✨</span> Identify patterns and triggers</li>
-              <li className="flex items-center gap-2"><span>✨</span> Better understand your emotional wellbeing</li>
-              <li className="flex items-center gap-2"><span>✨</span> Share insights with counselors or therapists</li>
-              <li className="flex items-center gap-2"><span>✨</span> Track progress over time</li>
-            </ul>
-          </div>
-        </div>
-      </main>
-    </div>
+          )}
+          {status === 'error' && (
+            <div className="mt-4">
+              <Notice error>We couldn’t save your check-in. Please try again.</Notice>
+            </div>
+          )}
+        </form>
+        <section className="min-w-0">
+          <h2 className="border-b border-[#cad8cd] pb-4 font-serif text-[30px] font-normal tracking-tight">
+            Recent entries
+          </h2>
+          {loadError ? (
+            <button
+              className="mt-5 text-sm underline underline-offset-4"
+              onClick={() => setRefresh((n) => n + 1)}
+            >
+              Couldn’t load entries. Try again
+            </button>
+          ) : entries ? (
+            <MoodLog entries={entries} />
+          ) : (
+            <p className="mt-5" role="status">
+              Loading entries…
+            </p>
+          )}
+          <p className="mt-6 rounded-2xl bg-[#e3ede1] p-5 text-[15px] leading-relaxed">
+            As you look back, notice which places, people or routines show up on days you enjoyed.
+          </p>
+        </section>
+      </div>
+    </>
   );
 }

@@ -69,7 +69,8 @@ module.exports = {
         'thoughtful-gray': 'var(--color-thoughtful-gray)', // slate-500
       },
       fontFamily: {
-        sans: ['Inter', 'system-ui', 'sans-serif'],
+        sans: ['var(--font-body)'],
+        serif: ['var(--font-display)'],
         mono: ['JetBrains Mono', 'Courier New', 'monospace'],
       },
       fontSize: {
@@ -90,23 +91,7 @@ module.exports = {
         semibold: '600',
         bold: '700',
       },
-      spacing: {
-        '0': '0px',
-        '1': '8px',
-        '1.5': '12px',
-        '2': '16px',
-        '2.25': '18px',
-        '3': '24px',
-        '4': '32px',
-        '4.5': '36px',
-        '6': '48px',
-        '6.75': '54px',
-        '8': '64px',
-        '10': '80px',
-        '12': '96px',
-        '16': '128px',
-        '20': '160px',
-      },
+      spacing: { '2.25': '9px', '4.5': '18px', '6.75': '27px' },
       borderRadius: {
         lg: 'var(--border-radius)',
         md: 'calc(var(--border-radius) - 2px)',

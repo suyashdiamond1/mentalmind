@@ -1,32 +1,17 @@
-'use client';
-
-import { useRef } from 'react';
 import HeroSection from './HeroSection';
-import DemoCarousel from './DemoCarousel';
 import TrustIndicators from './TrustIndicators';
+import DemoCarousel from './DemoCarousel';
 import FeaturesGrid from './FeaturesGrid';
 import CTASection from './CTASection';
-import Footer from './Footer';
 
-const HomepageInteractive = () => {
-  const demoSectionRef = useRef<HTMLDivElement>(null);
-
-  const handleExploreClick = () => {
-    demoSectionRef?.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
+export default function HomepageInteractive() {
   return (
     <>
-      <HeroSection onExploreClick={handleExploreClick} />
-      <div ref={demoSectionRef}>
-        <DemoCarousel />
-      </div>
-      <TrustIndicators />
-      <FeaturesGrid />
+      <HeroSection />
+      <DemoCarousel />
       <CTASection />
-      <Footer />
+      <FeaturesGrid />
+      <TrustIndicators />
     </>
   );
-};
-
-export default HomepageInteractive;
+}

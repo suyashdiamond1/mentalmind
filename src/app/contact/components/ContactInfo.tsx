@@ -1,55 +1,65 @@
-'use client';
+import Link from 'next/link';
+import {
+  EnvelopeIcon,
+  ClockIcon,
+  ChatBubbleOvalLeftIcon,
+  ArrowUpRightIcon,
+} from '@heroicons/react/24/outline';
+import { EmergencyHelp } from '@/components/common/SOSButton';
+import { contactAddress } from './contactAddress';
 
 export default function ContactInfo() {
   return (
-    <div className="space-y-6">
-      <div className="bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-stone-100 p-8 sm:p-10">
-        <h2 className="text-2xl font-semibold text-stone-800 mb-6">Contact Information</h2>
-        <div className="space-y-4">
-          <div className="flex items-start gap-4">
-            <span className="text-2xl">📧</span>
-            <div>
-              <h3 className="font-semibold text-stone-800">Email</h3>
-              <a 
-                href="mailto:studentaihelp@gmail.com"
-                className="text-emerald-700 hover:text-emerald-800 font-medium transition-colors"
-              >
-                studentaihelp@gmail.com
-              </a>
-            </div>
-          </div>
-          
-          <div className="flex items-start gap-4">
-            <span className="text-2xl">🏢</span>
-            <div>
-              <h3 className="font-semibold text-stone-800">Office Hours</h3>
-              <p className="text-stone-600">Monday - Friday, 9 AM - 5 PM</p>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-4">
-            <span className="text-2xl">💬</span>
-            <div>
-              <h3 className="font-semibold text-stone-800">AI Chatbot</h3>
-              <p className="text-stone-600">Available 24/7 for immediate support</p>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <div className="bg-white border border-red-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] rounded-[2rem] p-8 sm:p-10">
-        <div className="flex items-start gap-4">
-          <span className="text-3xl">🚨</span>
+    <section aria-label="Contact information">
+      <dl className="divide-y divide-[#193e36]/15 border-y border-[#193e36]/15">
+        <div className="flex items-center gap-4 py-5">
+          <EnvelopeIcon aria-hidden="true" className="size-6 shrink-0" />
           <div>
-            <h3 className="font-semibold text-red-900 mb-2">Emergency Resources</h3>
-            <div className="space-y-3 text-red-800">
-              <p className="font-medium bg-red-50 px-4 py-2 rounded-xl">📞 National Crisis Hotline: 988</p>
-              <p className="font-medium bg-red-50 px-4 py-2 rounded-xl">💬 Crisis Text Line: Text HOME to 741741</p>
-              <p className="font-medium bg-red-50 px-4 py-2 rounded-xl">🏥 Find your nearest emergency room</p>
-            </div>
+            <dt className="text-sm text-[#50665f]">Email us directly</dt>
+            <dd>
+              <a
+                href={'mailto:' + contactAddress}
+                className="group flex items-center gap-1 break-all font-semibold hover:underline"
+              >
+                {contactAddress}{' '}
+                <ArrowUpRightIcon
+                  className="size-4 shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </a>
+            </dd>
           </div>
         </div>
+        <div className="flex items-center gap-4 py-5">
+          <ClockIcon aria-hidden="true" className="size-6 shrink-0" />
+          <div>
+            <dt className="text-sm text-[#50665f]">Office hours</dt>
+            <dd className="font-semibold">Monday to Friday, 9 am to 5 pm</dd>
+          </div>
+        </div>
+        <div className="flex items-center gap-4 py-5">
+          <ChatBubbleOvalLeftIcon aria-hidden="true" className="size-6 shrink-0" />
+          <div>
+            <dt className="text-sm text-[#50665f]">AI support, available 24/7</dt>
+            <dd>
+              <Link
+                className="group flex items-center gap-1 font-semibold hover:underline"
+                href="/chat/temporary"
+              >
+                Try a temporary chat{' '}
+                <ArrowUpRightIcon
+                  className="size-4 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                  aria-hidden="true"
+                />
+              </Link>
+            </dd>
+          </div>
+        </div>
+      </dl>
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-x-4 rounded-2xl bg-[#f6e9dc] px-5 py-3 text-sm text-[#704125]">
+        <p>Email is for general questions.</p>
+        <EmergencyHelp inline />
       </div>
-    </div>
+    </section>
   );
 }

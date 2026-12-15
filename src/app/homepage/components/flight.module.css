@@ -1,0 +1,153 @@
+.sky {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #539478;
+}
+.current {
+  opacity: 0.51;
+}
+.lights {
+  fill: #df9058;
+}
+.lights > * {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.crane,
+.plane,
+.boat {
+  transform-origin: 277px 256px;
+}
+.wing {
+  transform-origin: 282px 282px;
+}
+.farWing {
+  transform-origin: 264px 252px;
+}
+.shade {
+  transform-origin: 272px 412px;
+}
+
+@keyframes arrive {
+  from {
+    transform: translate(-18px, 22px) rotate(-4deg);
+    opacity: 0;
+  }
+}
+@keyframes lift {
+  0%,
+  100% {
+    transform: translate(-4px, 8px) rotate(1.5deg);
+  }
+  40% {
+    transform: translate(8px, -12px) rotate(-2.5deg);
+  }
+}
+@keyframes arc {
+  0%,
+  100% {
+    transform: skewX(10deg) scaleY(0.79);
+  }
+  40% {
+    transform: skewX(-4deg) scaleY(1.03);
+  }
+}
+@keyframes beat {
+  0%,
+  100% {
+    transform: skewX(-17deg) scaleY(0.72);
+  }
+  40% {
+    transform: skewX(4deg) scaleY(1.02);
+  }
+}
+@keyframes float {
+  0%,
+  100% {
+    transform: translate(3px, 6px) rotate(3deg);
+  }
+  48% {
+    transform: translate(-8px, -7px) rotate(-3deg);
+  }
+}
+@keyframes glide {
+  0%,
+  100% {
+    transform: translate(-9px, 9px) rotate(-6deg);
+  }
+  60% {
+    transform: translate(12px, -11px) rotate(2deg);
+  }
+}
+@keyframes shadow {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scaleX(1.1);
+  }
+  40% {
+    opacity: 0.56;
+    transform: scaleX(0.81);
+  }
+}
+@keyframes breeze {
+  from {
+    transform: translate(-9px, 12px) scaleY(0.92);
+  }
+  to {
+    transform: translate(9px, -12px) scaleY(1.06);
+  }
+}
+@keyframes glimmer {
+  0%,
+  100% {
+    transform: scale(0.5) rotate(-16deg);
+    opacity: 0.36;
+  }
+  45% {
+    transform: scale(1.05) rotate(10deg);
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry {
+    animation: arrive 0.64s var(--ease) backwards;
+    transform-origin: center;
+  }
+  .crane {
+    animation: lift 10s ease-in-out infinite;
+  }
+  .wing {
+    animation: arc 10s -0.34s ease-in-out infinite;
+  }
+  .farWing {
+    animation: beat 10s -0.2s ease-in-out infinite;
+  }
+  .boat {
+    animation: float 5.2s ease-in-out infinite;
+  }
+  .plane {
+    animation: glide 5.7s ease-in-out infinite;
+  }
+  .shade {
+    animation: shadow 10s ease-in-out infinite;
+  }
+  .current {
+    transform-origin: center;
+    animation: breeze 5s ease-in-out infinite alternate;
+  }
+  .lights > * {
+    animation: glimmer 4.7s ease-in-out infinite;
+  }
+  .lights > :nth-child(2n) {
+    animation-delay: -2.8s;
+  }
+  .lights > :nth-child(3n) {
+    animation-delay: -1.3s;
+  }
+  button:has(~ dialog[open]) .sky * {
+    animation-play-state: paused;
+  }
+}

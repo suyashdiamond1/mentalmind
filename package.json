@@ -7,7 +7,6 @@
       "next",
       "react",
       "react-dom",
-      "@dhiwise/component-tagger",
       "@tailwindcss/typography",
       "recharts"
     ],
@@ -49,13 +48,12 @@
     "type-check": "tsc --noEmit"
   },
   "dependencies": {
-    "@dhiwise/component-tagger": "^1.0.10",
     "@heroicons/react": "^2.2.0",
-    "@mlc-ai/web-llm": "^0.2.84",
+    "@mlc-ai/web-llm": "0.2.86",
     "@supabase/supabase-js": "^2.84.0",
     "@tailwindcss/forms": "^0.5.10",
     "@tailwindcss/typography": "^0.5.16",
-    "next": "14.2.0",
+    "next": "15.5.29",
     "openai": "^4.93.0",
     "react": "18.2.0",
     "react-dom": "18.2.0",
@@ -74,10 +72,14 @@
     "eslint-config-next": "^15.2.4",
     "eslint-config-prettier": "^10.1.1",
     "eslint-plugin-prettier": "^5.2.6",
-    "postcss": "8.4.8",
+    "postcss": "8.5.31",
     "prettier": "^3.5.3",
     "tailwindcss": "3.4.6",
     "tailwindcss-animate": "^1.0.7",
     "typescript": "^5"
+  },
+  "overrides": {
+    "postcss": "$postcss",
+    "postcss-selector-parser@<6.1.5": "6.1.5"
   }
 }

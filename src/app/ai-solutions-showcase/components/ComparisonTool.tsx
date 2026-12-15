@@ -30,9 +30,9 @@ export default function ComparisonTool({ solutions }: ComparisonToolProps) {
   }, []);
 
   const toggleSolution = (id: number) => {
-    setSelectedSolutions(prev => {
+    setSelectedSolutions((prev) => {
       if (prev.includes(id)) {
-        return prev.filter(sId => sId !== id);
+        return prev.filter((sId) => sId !== id);
       }
       if (prev.length < 3) {
         return [...prev, id];
@@ -41,15 +41,16 @@ export default function ComparisonTool({ solutions }: ComparisonToolProps) {
     });
   };
 
-  const selectedSolutionData = solutions.filter(s => selectedSolutions.includes(s.id));
+  const selectedSolutionData = solutions.filter((s) => selectedSolutions.includes(s.id));
 
   if (!isHydrated) {
     return null;
   }
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6">
+    <div className="bg-white border border-[#193e36]/10 rounded-3xl p-6">
       <button
+        aria-expanded={isOpen}
         onClick={() => setIsOpen(!isOpen)}
         className="w-full flex items-center justify-between text-left"
       >
@@ -60,7 +61,11 @@ export default function ComparisonTool({ solutions }: ComparisonToolProps) {
             <p className="text-sm text-muted-foreground">Select up to 3 solutions to compare</p>
           </div>
         </div>
-        <Icon name={isOpen ? 'ChevronUpIcon' : 'ChevronDownIcon'} size={24} className="text-muted-foreground" />
+        <Icon
+          name={isOpen ? 'ChevronUpIcon' : 'ChevronDownIcon'}
+          size={24}
+          className="text-muted-foreground"
+        />
       </button>
 
       {isOpen && (
@@ -69,20 +74,29 @@ export default function ComparisonTool({ solutions }: ComparisonToolProps) {
             {solutions.slice(0, 6).map((solution) => (
               <button
                 key={solution.id}
+                aria-pressed={selectedSolutions.includes(solution.id)}
                 onClick={() => toggleSolution(solution.id)}
                 disabled={!selectedSolutions.includes(solution.id) && selectedSolutions.length >= 3}
                 className={`p-4 border rounded-lg text-left transition-intelligent ${
                   selectedSolutions.includes(solution.id)
-                    ? 'border-primary bg-primary/5' :'border-border hover:border-primary/50'
+                    ? 'border-primary bg-primary/5'
+                    : 'border-border hover:border-primary/50'
                 } ${!selectedSolutions.includes(solution.id) && selectedSolutions.length >= 3 ? 'opacity-50 cursor-not-allowed' : ''}`}
               >
                 <div className="flex items-start justify-between">
                   <div className="flex-1">
-                    <p className="text-sm font-semibold text-card-foreground mb-1">{solution.title}</p>
+                    <p className="text-sm font-semibold text-card-foreground mb-1">
+                      {solution.title}
+                    </p>
                     <p className="text-xs text-muted-foreground">{solution.category}</p>
                   </div>
                   {selectedSolutions.includes(solution.id) && (
-                    <Icon name="CheckCircleIcon" size={20} className="text-primary flex-shrink-0" variant="solid" />
+                    <Icon
+                      name="CheckCircleIcon"
+                      size={20}
+                      className="text-primary flex-shrink-0"
+                      variant="solid"
+                    />
                   )}
                 </div>
               </button>
@@ -94,9 +108,14 @@ export default function ComparisonTool({ solutions }: ComparisonToolProps) {
               <table className="w-full border-collapse">
                 <thead>
                   <tr className="border-b border-border">
-                    <th className="text-left p-3 text-sm font-semibold text-card-foreground">Feature</th>
+                    <th className="text-left p-3 text-sm font-semibold text-card-foreground">
+                      Feature
+                    </th>
                     {selectedSolutionData.map((solution) => (
-                      <th key={solution.id} className="text-left p-3 text-sm font-semibold text-card-foreground">
+                      <th
+                        key={solution.id}
+                        className="text-left p-3 text-sm font-semibold text-card-foreground"
+                      >
                         {solution.title}
                       </th>
                     ))}
@@ -106,37 +125,58 @@ export default function ComparisonTool({ solutions }: ComparisonToolProps) {
                   <tr className="border-b border-border">
                     <td className="p-3 text-sm text-muted-foreground">Category</td>
                     {selectedSolutionData.map((solution) => (
-                      <td key={solution.id} className="p-3 text-sm text-card-foreground">{solution.category}</td>
+                      <td key={solution.id} className="p-3 text-sm text-card-foreground">
+                        {solution.category}
+                      </td>
                     ))}
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 text-sm text-muted-foreground">Accuracy</td>
                     {selectedSolutionData.map((solution) => (
-                      <td key={solution.id} className="p-3 text-sm text-card-foreground font-semibold">{solution.metrics.accuracy}</td>
+                      <td
+                        key={solution.id}
+                        className="p-3 text-sm text-card-foreground font-semibold"
+                      >
+                        {solution.metrics.accuracy}
+                      </td>
                     ))}
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 text-sm text-muted-foreground">Performance</td>
                     {selectedSolutionData.map((solution) => (
-                      <td key={solution.id} className="p-3 text-sm text-card-foreground font-semibold">{solution.metrics.performance}</td>
+                      <td
+                        key={solution.id}
+                        className="p-3 text-sm text-card-foreground font-semibold"
+                      >
+                        {solution.metrics.performance}
+                      </td>
                     ))}
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 text-sm text-muted-foreground">Satisfaction</td>
                     {selectedSolutionData.map((solution) => (
-                      <td key={solution.id} className="p-3 text-sm text-card-foreground font-semibold">{solution.metrics.satisfaction}</td>
+                      <td
+                        key={solution.id}
+                        className="p-3 text-sm text-card-foreground font-semibold"
+                      >
+                        {solution.metrics.satisfaction}
+                      </td>
                     ))}
                   </tr>
                   <tr className="border-b border-border">
                     <td className="p-3 text-sm text-muted-foreground">Complexity</td>
                     {selectedSolutionData.map((solution) => (
-                      <td key={solution.id} className="p-3 text-sm text-card-foreground">{solution.complexity}</td>
+                      <td key={solution.id} className="p-3 text-sm text-card-foreground">
+                        {solution.complexity}
+                      </td>
                     ))}
                   </tr>
                   <tr>
                     <td className="p-3 text-sm text-muted-foreground">Implementation Time</td>
                     {selectedSolutionData.map((solution) => (
-                      <td key={solution.id} className="p-3 text-sm text-card-foreground">{solution.implementationTime}</td>
+                      <td key={solution.id} className="p-3 text-sm text-card-foreground">
+                        {solution.implementationTime}
+                      </td>
                     ))}
                   </tr>
                 </tbody>

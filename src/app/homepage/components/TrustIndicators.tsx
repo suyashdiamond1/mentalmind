@@ -1,29 +1,34 @@
-'use client';
+import Link from 'next/link';
+import { ArrowUpRightIcon } from '@heroicons/react/24/outline';
+import s from './home.module.css';
 
+const reach = [
+  ['56K', 'Student interactions'],
+  ['10K', 'Students helped'],
+  ['5K', 'Monthly unique users'],
+];
 export default function TrustIndicators() {
-  const stats = [
-    { value: '56k+', label: 'Students Helped' },
-    { value: '24/7', label: 'Available Support' },
-    { value: '100%', label: 'Confidential' },
-    { value: '15+', label: 'Universities' },
-  ];
-
   return (
-    <section className="py-20 px-4 bg-emerald-900">
-      <div className="max-w-6xl mx-auto">
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
-          {stats?.map((stat, index) => (
-            <div key={index} className="text-white">
-              <div className="text-4xl md:text-5xl font-semibold mb-3">
-                {stat?.value}
-              </div>
-              <div className="text-emerald-200/80 text-sm md:text-base tracking-wide uppercase font-medium">
-                {stat?.label}
-              </div>
-            </div>
-          ))}
-        </div>
+    <section className={'mm-container ' + s.reach} aria-labelledby="reach-title">
+      <div>
+        <h2 id="reach-title">
+          Our <em>impact.</em>
+        </h2>
+        <Link prefetch={false} href="/funding-and-impact" className={s.lineLink}>
+          Funding &amp; Impact <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+        </Link>
       </div>
+      <dl className={s.reachRow}>
+        {reach.map(([value, label]) => (
+          <div key={label}>
+            <dt>{label}</dt>
+            <dd>
+              {value}
+              <span>+</span>
+            </dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

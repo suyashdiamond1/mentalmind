@@ -1,6 +1,3 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap');
-
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -8,27 +5,27 @@
 @layer base {
   :root {
     /* Background Colors */
-    --color-background: #FAFAF8; /* warm stone-50 */
-    --color-foreground: #292524; /* warm stone-800 */
+    --color-background: #faf9f3; /* warm stone-50 */
+    --color-foreground: #193e36; /* warm stone-800 */
     --color-surface: #FFFFFF; /* white */
     
     /* Border & Input */
-    --color-border: #E7E5E4; /* stone-200 */
-    --color-input: #E7E5E4; /* stone-200 */
-    --color-ring: #4A7C59; /* sage green */
+    --color-border: #dce1d7; /* stone-200 */
+    --color-input: #dce1d7; /* stone-200 */
+    --color-ring: #18594a; /* sage green */
     
     /* Card & Popover */
     --color-card: #FFFFFF; /* white */
-    --color-card-foreground: #292524; /* stone-800 */
+    --color-card-foreground: #193e36; /* stone-800 */
     --color-popover: #FFFFFF; /* white */
-    --color-popover-foreground: #292524; /* stone-800 */
+    --color-popover-foreground: #193e36; /* stone-800 */
     
     /* Muted */
-    --color-muted: #F5F5F4; /* stone-100 */
-    --color-muted-foreground: #78716C; /* stone-500 */
+    --color-muted: #f1f3eb; /* stone-100 */
+    --color-muted-foreground: #52675d; /* stone-500 */
     
     /* Primary - Zen Sage Green */
-    --color-primary: #4A7C59; /* sage green */
+    --color-primary: #18594a; /* sage green */
     --color-primary-foreground: #FFFFFF; /* white */
     
     /* Secondary - Soft Earth */
@@ -36,7 +33,7 @@
     --color-secondary-foreground: #4A3C31; /* dark brown */
     
     /* Accent - Terracotta */
-    --color-accent: #E07A5F; /* terracotta */
+    --color-accent: #bc6136; /* terracotta */
     --color-accent-foreground: #FFFFFF; /* white */
     
     /* Destructive/Error */
@@ -55,9 +52,9 @@
     
     /* Additional Brand Colors */
     --color-clarity-blue: #A3B18A; /* pale sage */
-    --color-action-blue: #4A7C59; /* sage green */
-    --color-text-primary: #292524; /* stone-800 */
-    --color-text-secondary: #78716C; /* stone-500 */
+    --color-action-blue: #18594a; /* sage green */
+    --color-text-primary: #193e36; /* stone-800 */
+    --color-text-secondary: #52675d; /* stone-500 */
     --color-thoughtful-gray: #A8A29E; /* stone-400 */
     
     /* Spacing & Layout */
@@ -78,7 +75,7 @@
 
   body {
     @apply bg-background text-foreground;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', 'Cantarell', sans-serif;
+    font-family: var(--font-body);
     font-feature-settings: 'rlig' 1, 'calt' 1;
   }
 
@@ -87,7 +84,7 @@
   }
 
   code, pre {
-    font-family: 'JetBrains Mono', 'Courier New', monospace;
+    font-family: ui-monospace, monospace;
   }
 }
 

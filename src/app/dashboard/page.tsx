@@ -1,215 +1,214 @@
 'use client';
 import { useEffect, useState } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/contexts/AuthContext';
-import { supabase } from '../../lib/supabase/client';
-import Header from '@/components/common/Header';
 import Link from 'next/link';
+import {
+  ArrowRightIcon,
+  ArrowUpRightIcon,
+  ChatBubbleOvalLeftIcon,
+  BookOpenIcon,
+  CalendarDaysIcon,
+} from '@heroicons/react/24/outline';
+import Header from '@/components/common/Header';
+import { supabase } from '@/lib/supabase/client';
+import { MoodLog, SupportNote, useJournalUser, type MoodEntry } from '@/components/account/Journal';
+import type { Database } from '@/types/database.types';
 
-interface MoodEntry {
-  id: string;
-  mood_level: string;
-  notes: string | null;
-  created_at: string;
-}
+type Chat = Pick<
+  Database['public']['Tables']['chat_sessions']['Row'],
+  'id' | 'title' | 'session_status' | 'created_at'
+>;
 
-interface ChatSession {
-  id: string;
-  title: string;
-  session_status: string;
-  created_at: string;
-}
+const actions = [
+  {
+    href: '/chat',
+    label: 'Start a chat',
+    detail: 'Save a conversation to revisit later.',
+    Icon: ChatBubbleOvalLeftIcon,
+    style: 'bg-[#18594a] text-white',
+  },
+  {
+    href: '/mood-tracker',
+    label: 'Track your mood',
+    detail: 'Notice how today feels.',
+    Icon: CalendarDaysIcon,
+    style: 'bg-[#e3ede1]',
+  },
+  {
+    href: '/resources',
+    label: 'Browse resources',
+    detail: 'Find a guide or a short exercise.',
+    Icon: BookOpenIcon,
+    style: 'bg-[#f4e4d4]',
+  },
+];
 
 export default function DashboardPage() {
-  const { user, loading: authLoading } = useAuth();
-  const router = useRouter();
-  const [recentMoods, setRecentMoods] = useState<MoodEntry[]>([]);
-  const [recentChats, setRecentChats] = useState<ChatSession[]>([]);
-  const [loading, setLoading] = useState(true);
+  const userId = useJournalUser();
+  const [data, setData] = useState<{
+    owner: string;
+    moods: MoodEntry[] | null;
+    chats: Chat[] | null;
+  } | null>(null);
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login');
-    }
-  }, [user, authLoading, router]);
-
-  useEffect(() => {
-    if (user) {
-      loadDashboardData();
-    }
-  }, [user]);
-
-  const loadDashboardData = async () => {
-    try {
-      const [moodsResult, chatsResult] = await Promise.all([
-        supabase
-          .from('mood_entries')
-          .select('*')
-          .eq('user_id', user?.id)
-          .order('created_at', { ascending: false })
-          .limit(5),
-        supabase
-          .from('chat_sessions')
-          .select('*')
-          .eq('user_id', user?.id)
-          .order('created_at', { ascending: false })
-          .limit(5),
-      ]);
-
-      if (moodsResult?.data) setRecentMoods(moodsResult.data);
-      if (chatsResult?.data) setRecentChats(chatsResult.data);
-    } catch (error) {
-      console.error('Error loading dashboard:', error);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const getMoodEmoji = (mood: string) => {
-    const emojis: Record<string, string> = {
-      very_happy: '😄',
-      happy: '😊',
-      neutral: '😐',
-      sad: '😔',
-      very_sad: '😢',
+    if (!userId) return;
+    let active = true;
+    setData(null);
+    Promise.all([
+      supabase
+        .from('mood_entries')
+        .select('id,mood_level,notes,created_at')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(5),
+      supabase
+        .from('chat_sessions')
+        .select('id,title,session_status,created_at')
+        .eq('user_id', userId)
+        .order('created_at', { ascending: false })
+        .limit(5),
+    ])
+      .then(([moods, chats]) => {
+        if (active) setData({ owner: userId, moods: moods.data, chats: chats.data });
+      })
+      .catch(() => {
+        if (active) setData({ owner: userId, moods: null, chats: null });
+      });
+    return () => {
+      active = false;
     };
-    return emojis?.[mood] || '😐';
-  };
+  }, [userId, attempt]);
 
-  if (authLoading || loading) {
-    return (
-      <div className="min-h-screen flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-indigo-600 mx-auto"></div>
-          <p className="mt-4 text-gray-600">Loading...</p>
-        </div>
-      </div>
-    );
-  }
-
+  const recent = data?.owner === userId ? data : null;
+  const unavailable = (
+    <button
+      className="mt-5 text-sm underline underline-offset-4"
+      onClick={() => setAttempt((n) => n + 1)}
+    >
+      Couldn’t load entries. Try again
+    </button>
+  );
   return (
-    <div className="min-h-screen bg-stone-50">
+    <>
       <Header />
-      <main className="pt-32 pb-12 px-4">
-        <div className="max-w-6xl mx-auto">
-          <div className="mb-8">
-            <h1 className="text-4xl font-bold text-gray-900 mb-2">
-              Welcome back! 👋
-            </h1>
-            <p className="text-gray-600">
-              How are you feeling today?
-            </p>
-          </div>
-
-          <div className="grid md:grid-cols-3 gap-6 mb-12">
-            <Link
-              href="/chat"
-              className="bg-white border border-stone-100 p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all transform hover:-translate-y-1 group"
-            >
-              <div className="w-14 h-14 bg-emerald-50 text-emerald-700 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">💬</div>
-              <h3 className="text-xl font-semibold text-stone-800 mb-1">Start Chat</h3>
-              <p className="text-sm text-stone-500">Talk to our AI companion</p>
-            </Link>
-
-            <Link
-              href="/mood-tracker"
-              className="bg-white border border-stone-100 p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all transform hover:-translate-y-1 group"
-            >
-              <div className="w-14 h-14 bg-orange-50 text-orange-600 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">📊</div>
-              <h3 className="text-xl font-semibold text-stone-800 mb-1">Track Mood</h3>
-              <p className="text-sm text-stone-500">Log how you are feeling</p>
-            </Link>
-
-            <Link
-              href="/resources"
-              className="bg-white border border-stone-100 p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] hover:shadow-[0_8px_30px_rgb(0,0,0,0.08)] transition-all transform hover:-translate-y-1 group"
-            >
-              <div className="w-14 h-14 bg-blue-50 text-blue-600 rounded-2xl flex items-center justify-center text-2xl mb-5 group-hover:scale-110 transition-transform">📚</div>
-              <h3 className="text-xl font-semibold text-stone-800 mb-1">Resources</h3>
-              <p className="text-sm text-stone-500">Browse helpful content</p>
-            </Link>
-          </div>
-
-          <div className="grid md:grid-cols-2 gap-8">
-            <div className="bg-white border border-stone-100 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-8">
-              <h2 className="text-xl font-semibold text-stone-800 mb-6 flex items-center gap-2"><span className="text-xl">😊</span> Recent Moods</h2>
-              {recentMoods?.length > 0 ? (
-                <div className="space-y-4">
-                  {recentMoods?.map((mood) => (
-                    <div key={mood?.id} className="flex items-center justify-between p-4 bg-stone-50 rounded-2xl border border-stone-100/50">
-                      <div className="flex items-center gap-4 min-w-0">
-                        <span className="text-3xl bg-white w-12 h-12 rounded-xl flex items-center justify-center shadow-sm shrink-0">{getMoodEmoji(mood?.mood_level)}</span>
-                        <div className="min-w-0 truncate pr-2">
-                          <p className="font-medium text-stone-800 capitalize truncate">
-                            {mood?.mood_level?.replace('_', ' ')}
-                          </p>
-                          {mood?.notes && (
-                            <p className="text-sm text-stone-500 truncate">{mood?.notes}</p>
-                          )}
-                        </div>
-                      </div>
-                      <span className="text-xs font-medium text-stone-400 bg-white px-3 py-1.5 rounded-full border border-stone-100 shrink-0">
-                        {new Date(mood?.created_at)?.toLocaleDateString()}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 bg-stone-50 rounded-2xl border border-stone-100 border-dashed">
-                  <p className="text-stone-500 text-sm">No mood entries yet.<br/>Start tracking today.</p>
-                </div>
-              )}
-            </div>
-
-            <div className="bg-white border border-stone-100 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.04)] p-8">
-              <h2 className="text-xl font-semibold text-stone-800 mb-6 flex items-center gap-2"><span className="text-xl">💭</span> Recent Chats</h2>
-              {recentChats?.length > 0 ? (
-                <div className="space-y-4">
-                  {recentChats?.map((chat) => (
-                    <Link href={`/chat?session_id=${chat?.id}`} key={chat?.id} className="block p-4 bg-stone-50 rounded-2xl border border-stone-100/50 hover:bg-stone-100/80 cursor-pointer transition-colors group">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-4 min-w-0">
-                          <div className="w-10 h-10 shrink-0 bg-white rounded-full flex items-center justify-center text-stone-400 shadow-sm border border-stone-100 group-hover:text-emerald-600 transition-colors">
-                            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"></path></svg>
-                          </div>
-                          <div className="min-w-0 truncate pr-2">
-                            <p className="font-medium text-stone-800 truncate">{chat?.title}</p>
-                            <p className="text-xs font-medium text-emerald-600 capitalize truncate">{chat?.session_status}</p>
-                          </div>
-                        </div>
-                        <span className="text-xs font-medium text-stone-400 bg-white px-3 py-1.5 rounded-full border border-stone-100 shrink-0">
-                          {new Date(chat?.created_at)?.toLocaleDateString()}
-                        </span>
-                      </div>
-                    </Link>
-                  ))}
-                </div>
-              ) : (
-                <div className="text-center py-12 bg-stone-50 rounded-2xl border border-stone-100 border-dashed">
-                  <p className="text-stone-500 text-sm">No chat sessions yet.<br/>Start a conversation.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          <div className="mt-8 bg-white border border-red-100 p-8 rounded-3xl shadow-[0_8px_30px_rgb(0,0,0,0.02)]">
-            <div className="flex items-start">
-              <span className="text-3xl mr-4">🚨</span>
+      <main className="mm-container pb-10 pt-10 text-[#193e36] md:pt-16">
+        {!userId ? (
+          <p role="status">Opening your dashboard…</p>
+        ) : (
+          <>
+            <div className="mm-reveal flex flex-wrap items-end justify-between gap-5">
               <div>
-                <h3 className="text-lg font-bold text-red-900 mb-2">Need Immediate Help?</h3>
-                <p className="text-red-800 mb-3">
-                  If you are experiencing a mental health crisis, please reach out for immediate support:
-                </p>
-                <div className="space-y-2 text-red-900">
-                  <p className="font-medium">📞 National Crisis Hotline: 988</p>
-                  <p className="font-medium">💬 Crisis Text Line: Text HOME to 741741</p>
-                  <p className="font-medium">🏥 Campus Counseling: 555-0123</p>
-                </div>
+                <p className="mm-eyebrow">Your dashboard</p>
+                <h1 className="mt-4 font-serif text-[clamp(42px,6vw,74px)] font-normal leading-[1.05] tracking-[-.045em]">
+                  Welcome <em>back.</em>
+                </h1>
               </div>
+              <Link href="/chat/temporary" className="mm-button mm-secondary">
+                Try a temporary chat <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+              </Link>
             </div>
-          </div>
-        </div>
+            <nav aria-label="Quick actions" className="mm-reveal mt-9 grid gap-4 md:grid-cols-3">
+              {actions.map(({ href, label, detail, Icon, style }) => (
+                <Link
+                  key={href}
+                  href={href}
+                  className={
+                    'group flex flex-col rounded-[24px] p-6 transition-transform duration-300 motion-safe:hover:-translate-y-1 lg:p-8 ' +
+                    style
+                  }
+                >
+                  <div className="flex items-center justify-between">
+                    <Icon aria-hidden="true" className="size-7" />
+                    <ArrowUpRightIcon
+                      aria-hidden="true"
+                      className="size-5 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
+                    />
+                  </div>
+                  <span className="mb-2 mt-5 font-serif text-[28px] leading-tight tracking-[-.035em] md:mt-10">
+                    {label}
+                  </span>
+                  <span className="text-[15px]">{detail}</span>
+                </Link>
+              ))}
+            </nav>
+            <div className="mt-12 grid gap-10 md:grid-cols-2 lg:gap-16">
+              <section>
+                <div className="mb-1 flex flex-wrap items-center justify-between gap-3 border-b border-[#cad8cd] pb-4">
+                  <h2 className="font-serif text-[28px] font-normal tracking-tight">
+                    Recent moods
+                  </h2>
+                  <Link
+                    href="/mood-tracker"
+                    className="flex items-center gap-2 text-sm font-semibold hover:underline"
+                  >
+                    Mood tracker <ArrowRightIcon aria-hidden="true" className="size-4" />
+                  </Link>
+                </div>
+                {!recent ? (
+                  <p role="status" className="mt-5">
+                    Loading moods…
+                  </p>
+                ) : recent.moods ? (
+                  <MoodLog entries={recent.moods} compact />
+                ) : (
+                  unavailable
+                )}
+              </section>
+              <section>
+                <h2 className="mb-1 border-b border-[#cad8cd] pb-4 font-serif text-[28px] font-normal tracking-tight">
+                  Recent chats
+                </h2>
+                {!recent ? (
+                  <p role="status" className="mt-5">
+                    Loading chats…
+                  </p>
+                ) : !recent.chats ? (
+                  unavailable
+                ) : recent.chats.length ? (
+                  <ul className="divide-y divide-[#dbe2d9]">
+                    {recent.chats.map((chat) => (
+                      <li key={chat.id}>
+                        <Link
+                          href={'/chat?session_id=' + encodeURIComponent(chat.id)}
+                          className="group flex items-center gap-3 py-4"
+                        >
+                          <ChatBubbleOvalLeftIcon
+                            className="size-10 shrink-0 rounded-full bg-[#e3ede1] p-2.5"
+                            aria-hidden="true"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-semibold group-hover:underline">
+                              {chat.title || 'Saved chat'}
+                            </p>
+                            <p className="text-sm text-[#53665d]">
+                              <span className="capitalize">{chat.session_status}</span> ·{' '}
+                              {new Date(chat.created_at).toLocaleDateString('en-GB', {
+                                day: 'numeric',
+                                month: 'short',
+                                year: 'numeric',
+                              })}
+                            </p>
+                          </div>
+                          <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="my-6 text-[15px] text-[#53665d]">
+                    No saved conversations yet.{' '}
+                    <Link className="font-semibold underline underline-offset-4" href="/chat">
+                      Start a chat
+                    </Link>
+                  </p>
+                )}
+              </section>
+            </div>
+            <SupportNote />
+          </>
+        )}
       </main>
-    </div>
+    </>
   );
 }

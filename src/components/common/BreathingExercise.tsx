@@ -1,83 +1,59 @@
 'use client';
+
 import { useState, useEffect } from 'react';
+import { PlayIcon, StopIcon } from '@heroicons/react/24/solid';
 
 export default function BreathingExercise() {
-  const [isActive, setIsActive] = useState(false);
-  const [phase, setPhase] = useState<'Inhale' | 'Hold' | 'Exhale'>('Inhale');
-  const [timeLeft, setTimeLeft] = useState(4);
-
+  const [active, setActive] = useState(false);
+  const [second, setSecond] = useState(0);
   useEffect(() => {
-    let interval: NodeJS.Timeout;
-    
-    if (isActive) {
-      interval = setInterval(() => {
-        setTimeLeft((prev) => {
-          if (prev <= 1) {
-            // Switch phases
-            if (phase === 'Inhale') {
-              setPhase('Hold');
-              return 7;
-            } else if (phase === 'Hold') {
-              setPhase('Exhale');
-              return 8;
-            } else {
-              setPhase('Inhale');
-              return 4;
-            }
-          }
-          return prev - 1;
-        });
-      }, 1000);
-    } else {
-      setPhase('Inhale');
-      setTimeLeft(4);
-    }
-
-    return () => clearInterval(interval);
-  }, [isActive, phase]);
-
-  const toggleExercise = () => {
-    setIsActive(!isActive);
-  };
-
+    if (!active) return;
+    const timer = window.setInterval(() => setSecond((s) => (s + 1) % 19), 1000);
+    return () => window.clearInterval(timer);
+  }, [active]);
+  const [phase, left] =
+    second < 4
+      ? ['Inhale', 4 - second]
+      : second < 11
+        ? ['Hold', 11 - second]
+        : ['Exhale', 19 - second];
+  const Icon = active ? StopIcon : PlayIcon;
   return (
-    <div className="bg-white rounded-[2rem] border border-stone-100 shadow-[0_8px_30px_rgb(0,0,0,0.02)] p-8 text-center h-full flex flex-col justify-center items-center">
-      <h3 className="text-xl font-semibold text-stone-800 mb-2">4-7-8 Breathing</h3>
-      <p className="text-stone-500 mb-8 text-sm">Calm your mind before continuing</p>
-      
-      <div className="relative w-48 h-48 mb-8 flex items-center justify-center">
-        {/* Outer Ring */}
-        <div 
-          className={`absolute inset-0 rounded-full border-4 border-emerald-100 transition-all duration-[4000ms] ease-in-out ${
-            isActive && phase === 'Inhale' ? 'scale-110' : 
-            isActive && phase === 'Exhale' ? 'scale-90' : 'scale-100'
-          }`}
-        ></div>
-        
-        {/* Inner Circle (Lungs) */}
-        <div 
-          className={`absolute rounded-full bg-emerald-50 flex items-center justify-center transition-all duration-[4000ms] ease-in-out ${
-            isActive && phase === 'Inhale' ? 'w-40 h-40 bg-emerald-100' : 
-            isActive && phase === 'Exhale' ? 'w-24 h-24 bg-emerald-50' : 'w-32 h-32'
-          }`}
+    <section
+      aria-label="Guided breathing"
+      className="flex flex-wrap items-center justify-between gap-6 rounded-[26px] bg-[#e3ede1] px-6 py-5 text-[#193e36] sm:px-8"
+    >
+      <div>
+        <h2 className="font-serif text-2xl font-normal tracking-tight">4–7–8 breathing</h2>
+        <p className="mb-4 mt-1 max-w-56 text-sm text-[#495f53]">
+          Follow the timer at your own pace. Stop whenever you like.
+        </p>
+        <button
+          className="mm-button"
+          type="button"
+          onClick={() => {
+            setActive(!active);
+            setSecond(0);
+          }}
         >
-          <div className="text-center">
-            <div className="text-sm font-semibold text-emerald-800 uppercase tracking-widest">{isActive ? phase : 'Ready'}</div>
-            {isActive && <div className="text-2xl font-bold text-emerald-700 mt-1">{timeLeft}s</div>}
-          </div>
-        </div>
+          <Icon aria-hidden="true" className="size-4" />
+          {active ? 'Stop' : 'Start exercise'}
+        </button>
       </div>
-
-      <button
-        onClick={toggleExercise}
-        className={`px-8 py-3 rounded-xl font-medium transition-colors w-full sm:w-auto ${
-          isActive 
-            ? 'bg-stone-100 text-stone-700 hover:bg-stone-200' 
-            : 'bg-emerald-700 text-white hover:bg-emerald-800 shadow-sm'
-        }`}
-      >
-        {isActive ? 'Stop Exercise' : 'Start Breathing'}
-      </button>
-    </div>
+      <div className="relative mx-auto grid size-36 place-content-center rounded-full border border-[#b0c9b6] text-center">
+        <div
+          aria-hidden="true"
+          className="absolute inset-1 rounded-full border-2 border-[#88ad94] bg-[#c4ddc6] shadow-[inset_0_0_0_8px_#d4e6d5] motion-safe:transition-transform motion-safe:ease-in-out"
+          style={{
+            transform: active && second < 11 ? 'scale(1)' : 'scale(.72)',
+            transitionDuration: active ? (second < 11 ? '4s' : '8s') : '250ms',
+          }}
+        />
+        <span className="relative text-sm font-semibold" aria-live="polite">
+          {active ? phase : 'Ready'}
+        </span>
+        {active && <span className="relative font-serif text-xl tabular-nums">{left}s</span>}
+      </div>
+    </section>
   );
 }

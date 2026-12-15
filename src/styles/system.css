@@ -1,0 +1,161 @@
+@font-face {
+  font-family: 'DM Sans';
+  src: url('/fonts/dm-sans/dm-sans-latin-standard-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces/fraunces-latin-standard-normal.woff2') format('woff2');
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Fraunces';
+  src: url('/fonts/fraunces/fraunces-latin-standard-italic.woff2') format('woff2');
+  font-style: italic;
+  font-weight: 100 900;
+  font-display: swap;
+}
+:root {
+  --font-body: 'DM Sans', system-ui, sans-serif;
+  --font-display: 'Fraunces', Georgia, serif;
+  --ink: #193e36;
+  --forest: #18594a;
+  --sage: #e3ede1;
+  --paper: #faf9f3;
+  --apricot: #edb38a;
+  --rule: #193e3629;
+  --ease: cubic-bezier(0.2, 0.68, 0.25, 1);
+  /* Share the global keyframes without CSS Modules rewriting their name. */
+  --rise: mm-rise;
+  --gutter: clamp(20px, 5.6vw, 80px);
+}
+html {
+  scroll-padding-top: 90px;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-body);
+  -webkit-font-smoothing: antialiased;
+}
+::selection {
+  background: #cfe3cc;
+  color: #103f35;
+}
+:where(a, button, input, textarea, select, summary):focus-visible {
+  outline: 3px solid #308161;
+  outline-offset: 4px;
+}
+:where(a, button) {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+.mm-container {
+  width: min(1160px, 100% - 2 * var(--gutter));
+  margin-inline: auto;
+}
+.mm-eyebrow {
+  font: 650 11px/1.5 var(--font-body);
+  text-transform: uppercase;
+  letter-spacing: 0.16em;
+  color: #48705f;
+}
+.mm-button {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: #fff;
+  background: var(--forest);
+  min-height: 50px;
+  padding: 13px 24px;
+  font: 580 15px/1.35 var(--font-body);
+  letter-spacing: -0.01em;
+  border: 1px solid transparent;
+  border-radius: 999px;
+  transition:
+    background-color 0.25s,
+    color 0.25s,
+    border-color 0.25s,
+    transform 0.25s var(--ease);
+}
+.mm-button.mm-secondary {
+  background: #fff;
+  color: var(--ink);
+  border-color: var(--rule);
+}
+.mm-button :where(svg) {
+  transition: transform 0.3s var(--ease);
+}
+.mm-button:disabled {
+  cursor: not-allowed;
+  opacity: 0.58;
+}
+@media (hover: hover) {
+  .mm-button:not(:disabled):hover {
+    background: #0c4037;
+    transform: translateY(-2px);
+  }
+  .mm-button.mm-secondary:hover {
+    background: #edf2e7;
+    border-color: #93ae9e;
+  }
+  .mm-button:hover svg:last-child {
+    transform: translateX(3px);
+  }
+}
+.mm-button:not(:disabled):active {
+  transform: scale(0.978);
+}
+@keyframes mm-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+  .mm-reveal:not([data-revealed]) {
+    animation: mm-rise 0.7s var(--ease) both;
+  }
+  @supports (animation-timeline: view()) {
+    .mm-reveal:not([data-revealed]) {
+      animation: mm-rise 1s var(--ease) both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 22%;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:focus-within {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (max-width: 640px) {
+  input:not([type='checkbox'], [type='radio']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}

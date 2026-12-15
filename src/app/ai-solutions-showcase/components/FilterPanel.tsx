@@ -34,12 +34,27 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
     }
   }, [filters, isHydrated, onFilterChange]);
 
-  const categories = ['All', 'Natural Language Processing', 'Computer Vision', 'Predictive Analytics', 'Automation', 'Recommendation Systems'];
+  const categories = [
+    'All',
+    'Natural Language Processing',
+    'Computer Vision',
+    'Predictive Analytics',
+    'Automation',
+    'Recommendation Systems',
+  ];
   const complexityLevels = ['All', 'Beginner', 'Intermediate', 'Advanced'];
-  const industries = ['All', 'Healthcare', 'Finance', 'Retail', 'Manufacturing', 'Education', 'Technology'];
+  const industries = [
+    'All',
+    'Healthcare',
+    'Finance',
+    'Retail',
+    'Manufacturing',
+    'Education',
+    'Technology',
+  ];
 
   const handleFilterChange = (key: keyof FilterState, value: string) => {
-    setFilters(prev => ({ ...prev, [key]: value }));
+    setFilters((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleReset = () => {
@@ -53,7 +68,7 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
 
   if (!isHydrated) {
     return (
-      <div className="bg-card border border-border rounded-lg p-6">
+      <div className="bg-card border border-border rounded-3xl p-6">
         <div className="animate-pulse space-y-4">
           <div className="h-10 bg-muted rounded"></div>
           <div className="h-32 bg-muted rounded"></div>
@@ -65,6 +80,7 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
   return (
     <>
       <button
+        aria-expanded={isMobileFilterOpen}
         onClick={() => setIsMobileFilterOpen(!isMobileFilterOpen)}
         className="lg:hidden w-full mb-4 px-4 py-3 bg-primary text-primary-foreground rounded-lg flex items-center justify-center space-x-2 hover:bg-action-blue transition-intelligent"
       >
@@ -72,7 +88,9 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
         <span className="font-semibold">Filters</span>
       </button>
 
-      <div className={`bg-card border border-border rounded-lg p-6 ${isMobileFilterOpen ? 'block' : 'hidden lg:block'}`}>
+      <div
+        className={`bg-card border border-border rounded-3xl p-6 ${isMobileFilterOpen ? 'block' : 'hidden lg:block'}`}
+      >
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-lg font-semibold text-card-foreground">Filters</h3>
           <button
@@ -91,6 +109,7 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
               Search Solutions
             </label>
             <input
+              aria-label="Search solutions"
               type="text"
               value={filters.searchQuery}
               onChange={(e) => handleFilterChange('searchQuery', e.target.value)}
@@ -102,18 +121,23 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
           <div>
             <label className="block text-sm font-medium text-card-foreground mb-3">Category</label>
             <select
+              aria-label="category"
               value={filters.category}
               onChange={(e) => handleFilterChange('category', e.target.value)}
               className="w-full px-4 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-sm"
             >
               {categories.map((cat) => (
-                <option key={cat} value={cat}>{cat}</option>
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
               ))}
             </select>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-card-foreground mb-3">Complexity Level</label>
+            <label className="block text-sm font-medium text-card-foreground mb-3">
+              Complexity Level
+            </label>
             <div className="space-y-2">
               {complexityLevels.map((level) => (
                 <label key={level} className="flex items-center cursor-pointer">
@@ -134,12 +158,15 @@ export default function FilterPanel({ onFilterChange }: FilterPanelProps) {
           <div>
             <label className="block text-sm font-medium text-card-foreground mb-3">Industry</label>
             <select
+              aria-label="industry"
               value={filters.industry}
               onChange={(e) => handleFilterChange('industry', e.target.value)}
               className="w-full px-4 py-2 border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring text-sm"
             >
               {industries.map((ind) => (
-                <option key={ind} value={ind}>{ind}</option>
+                <option key={ind} value={ind}>
+                  {ind}
+                </option>
               ))}
             </select>
           </div>

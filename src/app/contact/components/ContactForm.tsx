@@ -1,102 +1,128 @@
 'use client';
+
 import { useState } from 'react';
+import { ArrowUpRightIcon, XMarkIcon } from '@heroicons/react/24/outline';
+import { contactAddress } from './contactAddress';
 
-export default function ContactForm() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: '',
-  });
-  const [status, setStatus] = useState('');
+interface ContactFormProps {
+  formType?: 'student' | 'researcher' | 'industry' | 'general';
+  onClose?: () => void;
+}
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setStatus('sending');
-    
-    // Simulate form submission
-    setTimeout(() => {
-      setStatus('success');
-      setFormData({ name: '', email: '', subject: '', message: '' });
-    }, 1000);
-  };
+const subjects = {
+  student: 'Student enquiry',
+  researcher: 'Research enquiry',
+  industry: 'Partnership enquiry',
+  general: 'General question',
+};
+
+const fieldClass =
+  'mt-2 w-full rounded-xl border border-[#ced8cd] bg-[#fcfcfa] px-4 py-3 text-base font-normal text-[#193e36] transition-colors placeholder:text-[#687d72] hover:border-[#8ea99c] focus:border-[#18594a] focus:bg-white focus:ring-2 focus:ring-[#18594a]/15';
+
+export default function ContactForm({ formType, onClose }: ContactFormProps) {
+  const [attempted, setAttempted] = useState(false);
+
+  function compose(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const data = new FormData(event.currentTarget);
+    const field = (name: string) => String(data.get(name) ?? '').trim();
+    const body = [field('message'), '', field('name'), field('email')].join('\r\n');
+    setAttempted(true);
+    window.location.href =
+      'mailto:' +
+      contactAddress +
+      '?subject=' +
+      encodeURIComponent(field('subject')) +
+      '&body=' +
+      encodeURIComponent(body);
+  }
 
   return (
-    <div className="bg-white rounded-[2rem] shadow-[0_8px_30px_rgb(0,0,0,0.04)] border border-stone-100 p-8 sm:p-10">
-      <h2 className="text-2xl font-semibold text-stone-800 mb-6 flex items-center gap-2">
-        <span className="text-xl">✉️</span> Send Us a Message
-      </h2>
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
-          <label htmlFor="name" className="block text-sm font-medium text-stone-700 mb-2">
-            Name
-          </label>
-          <input
-            type="text"
-            id="name"
-            value={formData.name}
-            onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-            className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm text-stone-800"
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="email" className="block text-sm font-medium text-stone-700 mb-2">
-            Email
-          </label>
-          <input
-            type="email"
-            id="email"
-            value={formData.email}
-            onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-            className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm text-stone-800"
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="subject" className="block text-sm font-medium text-stone-700 mb-2">
-            Subject
-          </label>
-          <input
-            type="text"
-            id="subject"
-            value={formData.subject}
-            onChange={(e) => setFormData({ ...formData, subject: e.target.value })}
-            className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm text-stone-800"
-            required
-          />
-        </div>
-
-        <div>
-          <label htmlFor="message" className="block text-sm font-medium text-stone-700 mb-2">
-            Message
-          </label>
-          <textarea
-            id="message"
-            value={formData.message}
-            onChange={(e) => setFormData({ ...formData, message: e.target.value })}
-            rows={5}
-            className="w-full px-4 py-3 bg-stone-50 border border-stone-200 rounded-xl focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-colors shadow-sm text-stone-800"
-            required
-          />
-        </div>
-
-        {status === 'success' && (
-          <div className="bg-emerald-50 border border-emerald-100 text-emerald-800 px-4 py-3 rounded-xl shadow-sm text-sm font-medium">
-            Message sent successfully! We will get back to you soon.
-          </div>
-        )}
-
+    <section
+      className="mm-reveal relative rounded-[1.75rem] border border-[#193e36]/10 bg-white p-6 shadow-[0_16px_60px_rgba(44,72,51,0.05)] sm:p-10"
+      aria-labelledby="form-title"
+    >
+      {onClose && (
         <button
-          type="submit"
-          disabled={status === 'sending'}
-          className="w-full bg-emerald-700 text-white py-3.5 rounded-xl font-medium hover:bg-emerald-800 transition-colors shadow-sm disabled:bg-stone-300 disabled:text-stone-500"
+          aria-label="Close enquiry form"
+          onClick={onClose}
+          className="absolute right-5 top-5 rounded-full p-2 hover:bg-[#e3ede1]"
         >
-          {status === 'sending' ? 'Sending...' : 'Send Message'}
+          <XMarkIcon className="size-5" />
         </button>
+      )}
+      <h2 id="form-title" className="font-serif text-3xl font-normal tracking-tight sm:text-4xl">
+        Write to us
+      </h2>
+      <p className="mb-7 mt-3 text-sm leading-relaxed text-[#50665f]">
+        Your email app will open a draft. Review it before sending, and leave out personal health
+        details.
+      </p>
+      <form
+        method="post"
+        onSubmit={compose}
+        className="space-y-5 text-sm font-semibold"
+        onChange={() => setAttempted(false)}
+      >
+        <div className="grid gap-5 sm:grid-cols-2">
+          <label className="block">
+            Your name <span className="font-normal text-[#60726b]">(optional)</span>
+            <input
+              type="text"
+              name="name"
+              autoComplete="name"
+              maxLength={80}
+              className={fieldClass}
+            />
+          </label>
+          <label className="block">
+            Email address
+            <input
+              type="email"
+              name="email"
+              autoComplete="email"
+              required
+              maxLength={254}
+              className={fieldClass}
+            />
+          </label>
+        </div>
+        <label className="block">
+          Subject
+          <input
+            type="text"
+            name="subject"
+            defaultValue={formType ? subjects[formType] : ''}
+            maxLength={120}
+            required
+            pattern=".*\S.*"
+            className={fieldClass}
+          />
+        </label>
+        <label className="block">
+          Message
+          <textarea
+            name="message"
+            rows={5}
+            maxLength={1200}
+            required
+            onChange={({ currentTarget }) => {
+              currentTarget.setCustomValidity(
+                currentTarget.value.trim() ? '' : 'Please enter a message.'
+              );
+            }}
+            className={fieldClass}
+          />
+        </label>
+        <button type="submit" className="mm-button w-full">
+          Open email draft <ArrowUpRightIcon aria-hidden="true" className="size-4" />
+        </button>
+        {attempted && (
+          <p role="status" className="break-words rounded-xl bg-[#e3ede1] p-4 font-normal">
+            If your email app didn’t open, copy your message and email {contactAddress} directly.
+          </p>
+        )}
       </form>
-    </div>
+    </section>
   );
 }

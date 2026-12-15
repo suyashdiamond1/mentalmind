@@ -1,8 +1,8 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import Pattern from './Pattern';
+import { useEffect, useRef, useState } from 'react';
 import Icon from '@/components/ui/AppIcon';
-import AppImage from '@/components/ui/AppImage';
 
 interface DemoModalProps {
   demo: {
@@ -12,8 +12,7 @@ interface DemoModalProps {
     category: string;
     difficulty: string;
     duration: string;
-    image: string;
-    alt: string;
+
     tags: string[];
     fullDescription: string;
     features: string[];
@@ -26,14 +25,14 @@ interface DemoModalProps {
 export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
   const [progress, setProgress] = useState(0);
   const [isRunning, setIsRunning] = useState(false);
-  const [isHydrated, setIsHydrated] = useState(false);
+  const modal = useRef<HTMLDialogElement>(null);
 
   useEffect(() => {
-    setIsHydrated(true);
-  }, []);
+    if (isOpen) modal.current?.showModal();
+  }, [isOpen]);
 
   useEffect(() => {
-    if (!isHydrated) return;
+    if (!isOpen) return;
 
     if (isRunning && progress < 100) {
       const timer = setTimeout(() => {
@@ -44,7 +43,7 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
     if (progress === 100) {
       setIsRunning(false);
     }
-  }, [isRunning, progress, isHydrated]);
+  }, [isRunning, progress, isOpen]);
 
   if (!isOpen || !demo) return null;
 
@@ -59,10 +58,17 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-fade-in">
-      <div className="bg-card border border-border rounded-lg w-full max-w-4xl max-h-[90vh] overflow-y-auto shadow-brand-lg animate-slide-in-bottom">
+    <dialog
+      ref={modal}
+      onCancel={onClose}
+      aria-labelledby="demo-title"
+      className="m-auto w-[calc(100%-32px)] max-w-3xl overflow-hidden rounded-3xl p-0 backdrop:bg-[#142f2a]/60"
+    >
+      <div className="bg-card border border-border rounded-3xl w-full max-h-[86dvh] overflow-y-auto shadow-brand-lg animate-slide-in-bottom">
         <div className="sticky top-0 bg-card border-b border-border p-4 flex items-center justify-between z-10">
-          <h2 className="text-xl font-semibold text-card-foreground">{demo.title}</h2>
+          <h2 id="demo-title" className="font-serif text-xl font-normal text-[#193e36] sm:text-2xl">
+            {demo.title}
+          </h2>
           <button
             onClick={onClose}
             className="p-2 text-muted-foreground hover:text-foreground hover:bg-muted rounded-md transition-intelligent"
@@ -73,28 +79,12 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
         </div>
 
         <div className="p-6">
-          <div className="relative h-64 rounded-lg overflow-hidden mb-6">
-            <AppImage
-              src={demo.image}
-              alt={demo.alt}
-              className="w-full h-full object-cover"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent flex items-end p-6">
-              <div className="flex items-center gap-4">
-                <span className="px-3 py-1 text-xs font-semibold bg-accent text-accent-foreground rounded-full">
-                  {demo.category}
-                </span>
-                <span className="px-3 py-1 text-xs font-semibold bg-primary text-primary-foreground rounded-full">
-                  {demo.difficulty}
-                </span>
-                <div className="flex items-center gap-1 text-xs text-white">
-                  <Icon name="ClockIcon" size={14} />
-                  <span>{demo.duration}</span>
-                </div>
-              </div>
-            </div>
+          <div className="mb-4 h-36 overflow-hidden rounded-2xl">
+            <Pattern seed={demo.id} />
           </div>
-
+          <p className="mb-6 text-sm text-[#486055]">
+            {demo.category} · {demo.difficulty} · {demo.duration}
+          </p>
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-card-foreground mb-2">About This Demo</h3>
             <p className="text-sm text-muted-foreground">{demo.fullDescription}</p>
@@ -105,7 +95,12 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
             <ul className="space-y-2">
               {demo.features.map((feature, index) => (
                 <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <Icon name="CheckCircleIcon" size={20} className="text-success flex-shrink-0 mt-0.5" variant="solid" />
+                  <Icon
+                    name="CheckCircleIcon"
+                    size={20}
+                    className="text-success flex-shrink-0 mt-0.5"
+                    variant="solid"
+                  />
                   <span>{feature}</span>
                 </li>
               ))}
@@ -117,7 +112,11 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
             <ul className="space-y-2">
               {demo.learningOutcomes.map((outcome, index) => (
                 <li key={index} className="flex items-start gap-2 text-sm text-muted-foreground">
-                  <Icon name="AcademicCapIcon" size={20} className="text-accent flex-shrink-0 mt-0.5" />
+                  <Icon
+                    name="AcademicCapIcon"
+                    size={20}
+                    className="text-accent flex-shrink-0 mt-0.5"
+                  />
                   <span>{outcome}</span>
                 </li>
               ))}
@@ -125,8 +124,8 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
           </div>
 
           <div className="bg-muted rounded-lg p-6 mb-6">
-            <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-card-foreground">Interactive Playground</h3>
+            <div className="flex flex-wrap gap-3 items-center justify-between mb-4">
+              <h3 className="text-lg font-semibold text-card-foreground">Simulated demo</h3>
               <div className="flex items-center gap-2">
                 <span className="text-sm text-muted-foreground">Progress:</span>
                 <span className="text-sm font-semibold text-primary">{progress}%</span>
@@ -135,24 +134,21 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
 
             <div className="w-full bg-background rounded-full h-3 mb-4 overflow-hidden">
               <div
-                className="h-full bg-gradient-to-r from-accent to-primary transition-all duration-500 ease-out"
+                className="h-full bg-[#18594a] transition-all duration-500 ease-out"
                 style={{ width: `${progress}%` }}
               />
             </div>
 
-            <div className="flex gap-3">
+            <div className="flex flex-wrap gap-3">
               <button
                 onClick={handleStartDemo}
                 disabled={isRunning}
-                className="flex-1 px-4 py-3 text-sm font-semibold text-primary-foreground bg-action-blue rounded-md hover:shadow-cta-hover hover:scale-105 transition-intelligent disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:scale-100 flex items-center justify-center gap-2"
+                className="mm-button flex-1 disabled:opacity-60"
               >
                 <Icon name="PlayIcon" size={16} variant="solid" />
                 {isRunning ? 'Running...' : 'Start Demo'}
               </button>
-              <button
-                onClick={handleResetDemo}
-                className="px-4 py-3 text-sm font-semibold text-primary border border-primary rounded-md hover:bg-primary hover:text-primary-foreground transition-intelligent flex items-center justify-center gap-2"
-              >
+              <button onClick={handleResetDemo} className="mm-button mm-secondary">
                 <Icon name="ArrowPathIcon" size={16} />
                 Reset
               </button>
@@ -160,11 +156,16 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
 
             {progress === 100 && (
               <div className="mt-4 p-4 bg-success/10 border border-success rounded-md flex items-start gap-3">
-                <Icon name="CheckCircleIcon" size={24} className="text-success flex-shrink-0" variant="solid" />
+                <Icon
+                  name="CheckCircleIcon"
+                  size={24}
+                  className="text-success flex-shrink-0"
+                  variant="solid"
+                />
                 <div>
-                  <h4 className="text-sm font-semibold text-success mb-1">Demo Completed!</h4>
+                  <h4 className="text-sm font-semibold text-success mb-1">Simulation complete</h4>
                   <p className="text-xs text-muted-foreground">
-                    Great job! You've successfully completed this interactive demo. Feel free to reset and try again or explore other demos.
+                    Reset to replay this example or return to the library.
                   </p>
                 </div>
               </div>
@@ -183,6 +184,6 @@ export default function DemoModal({ demo, isOpen, onClose }: DemoModalProps) {
           </div>
         </div>
       </div>
-    </div>
+    </dialog>
   );
 }

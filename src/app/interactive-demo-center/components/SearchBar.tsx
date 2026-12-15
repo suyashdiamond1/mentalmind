@@ -17,8 +17,9 @@ export default function SearchBar({ searchQuery, onSearchChange }: SearchBarProp
         type="text"
         value={searchQuery}
         onChange={(e) => onSearchChange(e.target.value)}
-        placeholder="Search demos by name or tag..."
-        className="w-full pl-10 pr-4 py-3 text-sm bg-surface border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring transition-intelligent"
+        aria-label="Search demos by name or tag"
+        placeholder="Search by name or tag"
+        className="w-full pl-10 pr-4 py-3 text-sm bg-surface border border-input rounded-full focus:outline-none focus:ring-2 focus:ring-ring transition-intelligent"
       />
       {searchQuery && (
         <button

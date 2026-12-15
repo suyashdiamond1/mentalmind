@@ -1,4 +1,3 @@
-import AppImage from '@/components/ui/AppImage';
 import Icon from '@/components/ui/AppIcon';
 
 interface SuccessStoryProps {
@@ -6,8 +5,7 @@ interface SuccessStoryProps {
     id: number;
     company: string;
     industry: string;
-    logo: string;
-    logoAlt: string;
+
     challenge: string;
     solution: string;
     results: {
@@ -18,22 +16,16 @@ interface SuccessStoryProps {
     testimonial: string;
     author: string;
     authorRole: string;
-    authorImage: string;
-    authorImageAlt: string;
   };
 }
 
 export default function SuccessStory({ story }: SuccessStoryProps) {
   return (
-    <div className="bg-card border border-border rounded-lg p-6 hover:shadow-brand-md transition-intelligent">
+    <div className="bg-card border border-border rounded-3xl p-6 md:p-9 hover:shadow-brand-md transition-intelligent">
       <div className="flex items-start justify-between mb-4">
         <div className="flex items-center space-x-3">
           <div className="w-12 h-12 bg-muted rounded-lg flex items-center justify-center overflow-hidden">
-            <AppImage
-              src={story.logo}
-              alt={story.logoAlt}
-              className="w-full h-full object-contain"
-            />
+            <span className="font-serif text-xl text-[#18594a]">{story.company.slice(0, 1)}</span>
           </div>
           <div>
             <h4 className="text-lg font-semibold text-card-foreground">{story.company}</h4>
@@ -61,10 +53,10 @@ export default function SuccessStory({ story }: SuccessStoryProps) {
         </div>
       </div>
 
-      <div className="grid grid-cols-3 gap-3 mb-6 p-4 bg-muted rounded-lg">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 p-6 bg-[#e3ede1] rounded-xl">
         {story.results.map((result, idx) => (
           <div key={idx} className="text-center">
-            <p className="text-2xl font-bold text-primary mb-1">{result.value}</p>
+            <p className="font-serif text-4xl text-[#18594a] mb-1">{result.value}</p>
             <p className="text-xs font-medium text-card-foreground mb-1">{result.metric}</p>
             <p className="text-xs text-muted-foreground">{result.description}</p>
           </div>
@@ -78,11 +70,9 @@ export default function SuccessStory({ story }: SuccessStoryProps) {
         </div>
         <div className="flex items-center space-x-3 ml-8">
           <div className="w-10 h-10 rounded-full overflow-hidden">
-            <AppImage
-              src={story.authorImage}
-              alt={story.authorImageAlt}
-              className="w-full h-full object-cover"
-            />
+            <span className="grid size-10 place-items-center bg-[#e3ede1] font-serif text-[#18594a]">
+              {story.author.slice(0, 1)}
+            </span>
           </div>
           <div>
             <p className="text-sm font-semibold text-card-foreground">{story.author}</p>

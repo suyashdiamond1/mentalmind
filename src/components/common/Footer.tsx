@@ -1,36 +1,60 @@
 import Link from 'next/link';
+import Brand from './Brand';
+import { EmergencyHelp } from './SOSButton';
+import s from './navigation.module.css';
 
 export default function Footer() {
   return (
-    <footer className="bg-white border-t border-stone-100 py-12 mt-auto">
-      <div className="max-w-7xl mx-auto px-4 flex flex-col md:flex-row justify-between items-center gap-6">
-        <div className="flex flex-col items-center md:items-start gap-2">
-          <div className="flex items-center gap-2">
-            <span className="text-xl">🌿</span>
-            <span className="text-xl font-bold text-stone-800">MentalMind</span>
+    <footer className={s.footer}>
+      <div className="mm-container">
+        <div className={s.footGrid}>
+          <div>
+            <Brand />
+            <p>Everyday mental wellbeing support for students and young people.</p>
           </div>
-          <p className="text-sm text-stone-500 font-medium">
-            100% Private AI Mental Health Companion
-          </p>
+          <nav aria-label="Student support">
+            <h2>Student tools</h2>
+            <Link prefetch={false} href="/chat/temporary">
+              Temporary chat
+            </Link>
+            <Link prefetch={false} href="/study-planner">
+              Study planner
+            </Link>
+            <Link prefetch={false} href="/mood-tracker">
+              Mood tracker
+            </Link>
+            <Link prefetch={false} href="/resources">
+              Resources
+            </Link>
+          </nav>
+          <nav aria-label="Foundation">
+            <h2>Foundation</h2>
+            <Link prefetch={false} href="/about">
+              About us
+            </Link>
+            <Link prefetch={false} href="/funding-and-impact">
+              Funding &amp; Impact
+            </Link>
+            <Link prefetch={false} href="/contact">
+              Contact
+            </Link>
+          </nav>
+          <nav aria-label="Account">
+            <h2>Account</h2>
+            <Link prefetch={false} href="/login">
+              Sign in
+            </Link>
+            <Link prefetch={false} href="/signup">
+              Create account
+            </Link>
+            <EmergencyHelp inline />
+          </nav>
         </div>
-        
-        <nav className="flex flex-wrap justify-center items-center gap-x-8 gap-y-3">
-          <Link href="/about" className="text-sm font-semibold text-stone-500 hover:text-emerald-600 transition-colors">
-            About Us
-          </Link>
-          <Link href="/funding-and-impact" className="text-sm font-semibold text-stone-500 hover:text-emerald-600 transition-colors">
-            Funding &amp; Impact
-          </Link>
-          <Link href="/contact" className="text-sm font-semibold text-stone-500 hover:text-emerald-600 transition-colors">
-            Contact
-          </Link>
-          <Link href="/resources" className="text-sm font-semibold text-stone-500 hover:text-emerald-600 transition-colors">
-            Resources
-          </Link>
-        </nav>
-        
-        <div className="text-sm text-stone-400">
-          &copy; {new Date().getFullYear()} MentalMind. All rights reserved.
+        <div className={s.copyright}>
+          <span>© {new Date().getFullYear()} MentalMind Foundation</span>
+          <span>
+            AI can make mistakes. For medical care, please speak to a qualified professional.
+          </span>
         </div>
       </div>
     </footer>

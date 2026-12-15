@@ -1,7 +1,18 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, LineChart, Line } from 'recharts';
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  Legend,
+  ResponsiveContainer,
+  LineChart,
+  Line,
+} from 'recharts';
 import Icon from '@/components/ui/AppIcon';
 
 export default function PerformanceMetrics() {
@@ -31,7 +42,7 @@ export default function PerformanceMetrics() {
 
   if (!isHydrated) {
     return (
-      <div className="bg-card border border-border rounded-lg p-6">
+      <div className="bg-card border border-border rounded-3xl p-5 sm:p-8">
         <div className="animate-pulse">
           <div className="h-8 bg-muted rounded w-1/3 mb-6"></div>
           <div className="h-64 bg-muted rounded"></div>
@@ -41,26 +52,29 @@ export default function PerformanceMetrics() {
   }
 
   return (
-    <div className="bg-card border border-border rounded-lg p-6">
-      <div className="flex items-center justify-between mb-6">
+    <div className="bg-card border border-border rounded-3xl p-5 sm:p-8">
+      <div className="flex flex-wrap gap-4 items-center justify-between mb-6">
         <div className="flex items-center space-x-3">
           <Icon name="ChartBarIcon" size={24} className="text-primary" />
-          <h3 className="text-lg font-semibold text-card-foreground">Live Performance Metrics</h3>
+          <h3 className="text-lg font-semibold text-card-foreground">Sample metrics</h3>
         </div>
         <div className="flex space-x-2">
           <button
             onClick={() => setActiveTab('accuracy')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-intelligent ${
-              activeTab === 'accuracy' ?'bg-primary text-primary-foreground' :'bg-muted text-muted-foreground hover:bg-muted/80'
+            className={`px-3 py-2 text-sm font-medium rounded-full transition-intelligent ${
+              activeTab === 'accuracy'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }`}
           >
             Accuracy
           </button>
           <button
             onClick={() => setActiveTab('performance')}
-            className={`px-4 py-2 text-sm font-medium rounded-md transition-intelligent ${
+            className={`px-3 py-2 text-sm font-medium rounded-full transition-intelligent ${
               activeTab === 'performance'
-                ? 'bg-primary text-primary-foreground' :'bg-muted text-muted-foreground hover:bg-muted/80'
+                ? 'bg-primary text-primary-foreground'
+                : 'bg-muted text-muted-foreground hover:bg-muted/80'
             }`}
           >
             Performance
@@ -84,8 +98,20 @@ export default function PerformanceMetrics() {
                 }}
               />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
-              <Bar dataKey="accuracy" fill="#1E40AF" name="Our Accuracy (%)" radius={[8, 8, 0, 0]} />
-              <Bar dataKey="benchmark" fill="#06B6D4" name="Industry Benchmark (%)" radius={[8, 8, 0, 0]} />
+              <Bar
+                isAnimationActive={false}
+                dataKey="accuracy"
+                fill="#18594a"
+                name="Sample accuracy (%)"
+                radius={[8, 8, 0, 0]}
+              />
+              <Bar
+                isAnimationActive={false}
+                dataKey="benchmark"
+                fill="#edb38a"
+                name="Industry Benchmark (%)"
+                radius={[8, 8, 0, 0]}
+              />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -109,22 +135,24 @@ export default function PerformanceMetrics() {
               />
               <Legend wrapperStyle={{ fontSize: '12px' }} />
               <Line
+                isAnimationActive={false}
                 yAxisId="left"
                 type="monotone"
                 dataKey="requests"
-                stroke="#1E40AF"
+                stroke="#18594a"
                 strokeWidth={2}
                 name="API Requests"
-                dot={{ fill: '#1E40AF', r: 4 }}
+                dot={{ fill: '#18594a', r: 4 }}
               />
               <Line
+                isAnimationActive={false}
                 yAxisId="right"
                 type="monotone"
                 dataKey="responseTime"
-                stroke="#10B981"
+                stroke="#b7683c"
                 strokeWidth={2}
                 name="Response Time (ms)"
-                dot={{ fill: '#10B981', r: 4 }}
+                dot={{ fill: '#b7683c', r: 4 }}
               />
             </LineChart>
           </ResponsiveContainer>

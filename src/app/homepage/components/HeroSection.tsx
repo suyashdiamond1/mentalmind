@@ -1,6 +1,11 @@
 'use client';
 import Link from 'next/link';
-import { ArrowUpRightIcon, ArrowRightIcon, Squares2X2Icon } from '@heroicons/react/24/outline';
+import {
+  ArrowUpRightIcon,
+  ArrowRightIcon,
+  LockClosedIcon,
+  Squares2X2Icon,
+} from '@heroicons/react/24/outline';
 import { useAuth } from '@/contexts/AuthContext';
 import BreathPrint from './BreathPrint';
 import s from './home.module.css';
@@ -36,6 +41,12 @@ export default function HeroSection() {
               Dashboard
             </Link>
           </div>
+          <p className={s.privacy}>
+            <LockClosedIcon aria-hidden="true" />
+            <span>
+              On-device chats are <strong>100% private</strong>.
+            </span>
+          </p>
           {user && (
             <Link href="/chat/temporary" prefetch={false} className={s.lineLink}>
               Temporary chat

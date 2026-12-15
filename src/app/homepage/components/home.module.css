@@ -42,6 +42,26 @@
   align-items: flex-start;
   gap: 14px;
 }
+.privacy {
+  font-size: clamp(12px, 3.9cqi, 14px);
+  line-height: 1.5;
+  letter-spacing: -0.01em;
+  color: #49675c;
+  text-wrap: balance;
+}
+.privacy svg {
+  display: inline-block;
+  vertical-align: -0.2em;
+  margin-inline-end: 0.45em;
+  width: 1.18em;
+  height: 1.18em;
+  stroke-width: 1.8;
+}
+.privacy strong {
+  font-weight: 650;
+  color: var(--forest);
+  white-space: nowrap;
+}
 .pair {
   --inset: clamp(16px, 5.8cqi, 26px);
   display: inline-flex;
